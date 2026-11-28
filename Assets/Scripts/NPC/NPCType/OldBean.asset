@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e2f2a561575ccb41984af4a1e6bde4a, type: 3}
+  m_Name: OldBean
+  m_EditorClassIdentifier: Assembly-CSharp::Game.NpcNavigation.NpcTypeSo
+  _defaultPhysicalLimits: {fileID: 11400000, guid: 723c730920d356e43a611b9cdda08820, type: 2}
+  _moods:
+  - {fileID: 11400000, guid: 5474280cabca9c645904250a45336311, type: 2}
