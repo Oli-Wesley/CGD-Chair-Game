@@ -10,84 +10,59 @@ namespace Game.NpcNavigation
     public class NPCMovementController : MonoBehaviour
     {
         private const float ARRIVAL_BUFFER = 0.05f;
-        private const float MIN_STOPPED_SPEED = 0.01f;
         private const float NAV_MESH_MAX_DISTANCE = 2.0f;
-        private const float MINIMUM_MOVEMENT_VALUE = 0.0f;
-        private const float DEFAULT_SPEED_MULTIPLIER = 1.0f;
-        private const int DEFAULT_ADDITIONAL_AREA_MASK = 0;
+
+        private NavMeshAgent _agent;
 
         /// <summary>
         /// gets whether the agent has reached its current destination and come to a stop
         /// </summary>
-        public bool HasArrived
-        {
-            get
-            {
-                if (_navMeshAgent == null || !_navMeshAgent.isOnNavMesh || _navMeshAgent.pathPending)
-                {
-                    return false;
-                }
-
-                float arrivalThreshold = _navMeshAgent.stoppingDistance + ARRIVAL_BUFFER;
-                if (_navMeshAgent.remainingDistance > arrivalThreshold)
-                {
-                    return false;
-                }
-
-                return !_navMeshAgent.hasPath || _navMeshAgent.velocity.sqrMagnitude <= MIN_STOPPED_SPEED;
-            }
-        }
-
-        private NavMeshAgent _navMeshAgent;
+        public bool HasArrived =>
+            _agent != null
+            && _agent.isOnNavMesh
+            && !_agent.pathPending
+            && _agent.remainingDistance <= _agent.stoppingDistance + ARRIVAL_BUFFER
+            && (!_agent.hasPath || _agent.velocity.sqrMagnitude <= 0.01f);
 
         private void Awake()
         {
-            _navMeshAgent = GetComponent<NavMeshAgent>();
+            _agent = GetComponent<NavMeshAgent>();
         }
 
         /// <summary>
         /// applies base physical limits, mood speed multiplier, and additional mood NavMesh areas to the NavMeshAgent
         /// </summary>
-        /// <param name="limits">base physical movement limits for the NPC</param>
-        /// <param name="speedMultiplier">speed multiplier applied by the current mood</param>
-        /// <param name="additionalAreaMask">extra NavMesh area bitmask granted by the current mood</param>
-        public void ApplyMovementLimits(
-            NpcPhysicalLimitsSo limits,
-            float speedMultiplier = DEFAULT_SPEED_MULTIPLIER,
-            int additionalAreaMask = DEFAULT_ADDITIONAL_AREA_MASK)
+        public void ApplyMovementLimits(NpcPhysicalLimitsSo limits, float speedMultiplier = 1f, int additionalAreaMask = 0)
         {
-            if (_navMeshAgent == null || limits == null)
+            if (_agent == null || limits == null)
             {
                 return;
             }
 
-            float scaledSpeed = limits.MovementSpeed * speedMultiplier;
-            _navMeshAgent.speed = Mathf.Max(MINIMUM_MOVEMENT_VALUE, scaledSpeed);
-            _navMeshAgent.acceleration = Mathf.Max(MINIMUM_MOVEMENT_VALUE, limits.Acceleration);
-            _navMeshAgent.angularSpeed = Mathf.Max(MINIMUM_MOVEMENT_VALUE, limits.AngularSpeed);
-            _navMeshAgent.stoppingDistance = Mathf.Max(MINIMUM_MOVEMENT_VALUE, limits.StoppingDistance);
-            _navMeshAgent.areaMask = limits.AllowedAreaMask | additionalAreaMask;
+            _agent.speed = Mathf.Max(0f, limits.MovementSpeed * speedMultiplier);
+            _agent.acceleration = Mathf.Max(0f, limits.Acceleration);
+            _agent.angularSpeed = Mathf.Max(0f, limits.AngularSpeed);
+            _agent.stoppingDistance = Mathf.Max(0f, limits.StoppingDistance);
+            _agent.areaMask = limits.AllowedAreaMask | additionalAreaMask;
         }
 
         /// <summary>
         /// samples the nearest valid NavMesh point and commands the agent to move there
         /// </summary>
-        /// <param name="targetPosition">requested world-space destination</param>
-        /// <returns>true if a valid NavMesh path destination was set; otherwise false</returns>
         public bool TryMoveTo(Vector3 targetPosition)
         {
-            if (_navMeshAgent == null || !_navMeshAgent.isOnNavMesh)
+            if (_agent == null || !_agent.isOnNavMesh)
             {
                 return false;
             }
 
-            if (NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, NAV_MESH_MAX_DISTANCE, _navMeshAgent.areaMask))
+            if (!NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, NAV_MESH_MAX_DISTANCE, _agent.areaMask))
             {
-                _navMeshAgent.isStopped = false;
-                return _navMeshAgent.SetDestination(hit.position);
+                return false;
             }
 
-            return false;
+            _agent.isStopped = false;
+            return _agent.SetDestination(hit.position);
         }
 
         /// <summary>
@@ -95,13 +70,13 @@ namespace Game.NpcNavigation
         /// </summary>
         public void Stop()
         {
-            if (_navMeshAgent == null || !_navMeshAgent.isOnNavMesh)
+            if (_agent == null || !_agent.isOnNavMesh)
             {
                 return;
             }
 
-            _navMeshAgent.isStopped = true;
-            _navMeshAgent.ResetPath();
+            _agent.isStopped = true;
+            _agent.ResetPath();
         }
     }
 }
