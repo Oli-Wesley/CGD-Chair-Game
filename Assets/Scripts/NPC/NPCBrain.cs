@@ -25,6 +25,10 @@ namespace Game.NpcNavigation
         private NpcObjectiveSo _activeObjective;
         private float _moodTimer;
 
+        // per-NPC waypoint state so shared objective SOs dont overwrite details across NPCs
+        private WaypointSo _lastWaypoint;
+        private int _currentWaypointIndex;
+
         // exposed public variables
         public NpcType NPCtype => _NPCtype;
         public NpcMoodSo ActiveMood => _activeMood;
@@ -70,7 +74,7 @@ namespace Game.NpcNavigation
             {
                 // pass current transform and the movement controller to TickObjective
                 // this is then handled by the objective SO - see NPCObjectiveSo
-                _activeObjective.TickObjective(transform, _movementController);
+                _activeObjective.TickObjective(transform, _movementController, ref _lastWaypoint, ref _currentWaypointIndex);
             }
         }
 
@@ -147,7 +151,7 @@ namespace Game.NpcNavigation
             if (_activeObjective != null && (changed || forceEnterObjective))
             {
                 // see NPCObjectiveSo
-                _activeObjective.EnterObjective(transform, _movementController);
+                _activeObjective.EnterObjective(transform, _movementController, ref _lastWaypoint, ref _currentWaypointIndex);
             }
         }
     }
