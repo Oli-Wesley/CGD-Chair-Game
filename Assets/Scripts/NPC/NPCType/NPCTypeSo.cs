@@ -17,6 +17,7 @@ namespace Game.NpcNavigation
         [Tooltip("Mood assets available to this NPC type.")]
         [SerializeField] private List<NpcMoodSo> _moods = new List<NpcMoodSo>();
 
+        // public getter physical limits of the type (ie bean body)
         public NpcPhysicalLimitsSo DefaultPhysicalLimits
         {
             get
@@ -25,6 +26,7 @@ namespace Game.NpcNavigation
             }
         }
 
+        // public getter array/list of moods
         public List<NpcMoodSo> Moods
         {
             get
@@ -33,11 +35,7 @@ namespace Game.NpcNavigation
             }
         }
 
-        /// <summary>
-        /// finds the configured mood asset matching the requested core mood
-        /// </summary>
-        /// <param name="mood">core mood category to look up</param>
-        /// <returns>natching NpcMoodSo if found or null</returns>
+        // gets the mood from list based on its mood enum value
         public NpcMoodSo GetMood(CoreMood mood)
         {
             for (int i = 0; i < _moods.Count; i++)

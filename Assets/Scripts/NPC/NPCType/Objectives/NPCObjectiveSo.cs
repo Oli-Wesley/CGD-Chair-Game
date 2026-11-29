@@ -44,39 +44,29 @@ namespace Game.NpcNavigation
             }
         }
 
-        /// <summary>
-        /// picks the initial destination when this objective starts
-        /// </summary>
-        /// <param name="npcTransform">transform of the active NPC</param>
-        /// <param name="movementController">movement controller driving the NPC</param>
+        // selects the desination based on the objective passing the players transform
         public void EnterObjective(Transform npcTransform, NPCMovementController movementController)
         {
             SelectNextDestination(npcTransform, movementController);
         }
 
-        /// <summary>
-        /// updates destination logic each frame while this objective is active
-        /// </summary>
-        /// <param name="npcTransform">transform of the active NPC</param>
-        /// <param name="movementController">movement controller driving the NPC</param>
+        // objective handler
         public void TickObjective(Transform npcTransform, NPCMovementController movementController)
         {
+            // if the objective is a set waypoint do nothing
             if (_mode == ObjectiveMode.SpecificWaypoint)
             {
                 return;
             }
 
+            // if the movement controller returns it has arrived at te desination we select the next desitination
             if (movementController.HasArrived)
             {
                 SelectNextDestination(npcTransform, movementController);
             }
         }
 
-        /// <summary>
-        /// chooses a destination according to the configured objective mode and sends it to the movement controller
-        /// </summary>
-        /// <param name="npcTransform">transform of the active NPC</param>
-        /// <param name="movementController">movement controller driving the NPC</param>
+        // destintation selector resolves a new destinaton based on the objective type
         private void SelectNextDestination(Transform npcTransform, NPCMovementController movementController)
         {
             switch (_mode)

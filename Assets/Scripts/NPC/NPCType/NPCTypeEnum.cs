@@ -1,7 +1,7 @@
 namespace Game.NpcNavigation
 {
     /// <summary>
-    /// Identifies the high-level archetype category of an NPC entity.
+    /// identifies the high-level type category of an NPC entity
     /// </summary>
     public enum NpcType
     {
