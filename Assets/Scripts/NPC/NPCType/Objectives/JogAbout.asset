@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f0b86d85b2df0f479fb2bfcae734ffd, type: 3}
   m_Name: JogAbout
   m_EditorClassIdentifier: Assembly-CSharp::Game.NpcNavigation.NpcObjectiveSo
-  _mode: 0
-  _speedMultiplier: 1
-  _wanderRadius: 8
-  _specificWaypoint: {x: 0, y: 0, z: 0}
-  _waypoints: []
+  _mode: 2
+  _speedMultiplier: 1.2
+  _wanderRadius: 100
+  _specificWaypoint: {fileID: 0}
+  _waypoints:
+  - {fileID: 11400000, guid: 8a7cc92a8a59350418dc9724ebdc7bff, type: 2}
+  - {fileID: 11400000, guid: 13f7573a044dadf4cb8b97f3bc7a090f, type: 2}

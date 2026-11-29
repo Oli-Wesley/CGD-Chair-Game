@@ -3,9 +3,7 @@ using UnityEngine;
 
 namespace Game.NpcNavigation
 {
-    /// <summary>
-    /// human-readable NavMesh area flags mapped to NavMeshAgent area bitmasks
-    /// </summary>
+    // navmesh Enum
     [Flags]
     public enum NavMeshAreaOption
     {

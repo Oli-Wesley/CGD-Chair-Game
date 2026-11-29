@@ -3,9 +3,8 @@ using UnityEngine.AI;
 
 namespace Game.NpcNavigation
 {
-    /// <summary>
-    /// apply physical limits mood speed modifiers and destination movement to NavmeshAgent
-    /// </summary>
+    // takes instruction from the brain and applys the limits of mood/physical etc
+    // to control the "move to" on navemesh
     [RequireComponent(typeof(NavMeshAgent))]
     public class NPCMovementController : MonoBehaviour
     {
@@ -14,9 +13,7 @@ namespace Game.NpcNavigation
 
         private NavMeshAgent _agent;
 
-        /// <summary>
-        /// gets whether the agent has reached its current destination and come to a stop
-        /// </summary>
+        // public variable establishes whether the agent has reached its current destination and come to a stop
         public bool HasArrived =>
             _agent != null
             && _agent.isOnNavMesh
@@ -29,9 +26,7 @@ namespace Game.NpcNavigation
             _agent = GetComponent<NavMeshAgent>();
         }
 
-        /// <summary>
-        /// applies base physical limits, mood speed multiplier, and additional mood NavMesh areas to the NavMeshAgent
-        /// </summary>
+        // applies base physical limits mood speed multiplier and additional mood NavMesh areas to the NavMeshAgent
         public void ApplyMovementLimits(NpcPhysicalLimitsSo limits, float speedMultiplier = 1f, int additionalAreaMask = 0)
         {
             if (_agent == null || limits == null)
@@ -46,9 +41,7 @@ namespace Game.NpcNavigation
             _agent.areaMask = limits.AllowedAreaMask | additionalAreaMask;
         }
 
-        /// <summary>
-        /// samples the nearest valid NavMesh point and commands the agent to move there
-        /// </summary>
+        // samples the nearest valid NavMesh point and commands the agent to move there
         public bool TryMoveTo(Vector3 targetPosition)
         {
             if (_agent == null || !_agent.isOnNavMesh)
@@ -65,9 +58,7 @@ namespace Game.NpcNavigation
             return _agent.SetDestination(hit.position);
         }
 
-        /// <summary>
-        /// immediately halts agent movement and clears the active path
-        /// </summary>
+        // immediately halts agent movement and clears the active path
         public void Stop()
         {
             if (_agent == null || !_agent.isOnNavMesh)

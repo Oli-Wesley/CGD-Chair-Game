@@ -3,9 +3,7 @@ using UnityEngine;
 
 namespace Game.NpcNavigation
 {
-    /// <summary>
-    /// defines how an NPC selects movement destinations
-    /// </summary>
+    // destintation mode ENUM
     public enum DestinationMode
     {
         Wander,
@@ -13,9 +11,8 @@ namespace Game.NpcNavigation
         RandomWaypoint
     }
 
-    /// <summary>
-    /// reusable objective asset that selects movement targets based on its configured mode
-    /// </summary>
+    // objective - ie what that npcs main goal is (for a car it may be a-b for an old bean it could be wander
+    // for a different bean it may be jogging a-b
     [CreateAssetMenu(fileName = "NpcObjective", menuName = "Game/NPC/Objective")]
     public class NpcObjectiveSo : ScriptableObject
     {
@@ -36,11 +33,14 @@ namespace Game.NpcNavigation
         [SerializeField] private float _wanderRadius = DEFAULT_WANDER_RADIUS;
 
         [Header("Waypoint Settings")]
-        [Tooltip("Single target world position the NPC moves to and stops at. Used when Mode is SpecificWaypoint.")]
-        [SerializeField] private Vector3 _specificWaypoint;
+        [Tooltip("Single target waypoint the NPC moves to and stops at. Used when Mode is SpecificWaypoint.")]
+        [SerializeField] private WaypointSo _specificWaypoint;
 
-        [Tooltip("List of world positions the NPC chooses from at random after arriving. Used when Mode is RandomWaypoint.")]
-        [SerializeField] private List<Vector3> _waypoints = new List<Vector3>();
+        [Tooltip("List of waypoints the NPC chooses from at random after arriving. Used when Mode is RandomWaypoint.")]
+        [SerializeField] private List<WaypointSo> _waypoints = new List<WaypointSo>();
+
+        // tracks the last picked waypoint so random selection prefers a different one when possible
+        private WaypointSo _lastWaypoint;
 
         // public getter for objective destination mode enum
         public DestinationMode Mode
@@ -78,6 +78,7 @@ namespace Game.NpcNavigation
             // if the movement controller returns it has arrived at te desination we select the next desitination
             if (movementController.HasArrived)
             {
+                Debug.Log($"[NpcObjectiveSo] Arrived, picking next destination. HasRuntimeTarget count check...");
                 SelectNextDestination(npcTransform, movementController);
             }
         }
@@ -94,19 +95,66 @@ namespace Game.NpcNavigation
                     break;
 
                 case DestinationMode.SpecificWaypoint:
-                    movementController.TryMoveTo(_specificWaypoint);
+                    // only move if the waypoint asset is assigned and bound to a scene marker
+                    if (_specificWaypoint != null && _specificWaypoint.HasRuntimeTarget)
+                    {
+                        movementController.TryMoveTo(_specificWaypoint.Position);
+                    }
                     break;
 
                 case DestinationMode.RandomWaypoint:
-                    if (_waypoints.Count == 0)
+                    WaypointSo chosenWaypoint = PickRandomValidWaypoint();
+                    if (chosenWaypoint != null)
                     {
-                        return;
+                        _lastWaypoint = chosenWaypoint;
+                        bool moved = movementController.TryMoveTo(chosenWaypoint.Position);
+                        Debug.Log($"[NpcObjectiveSo] Next waypoint: {chosenWaypoint.name} at {chosenWaypoint.Position} | TryMoveTo={moved}");
                     }
-
-                    int randomIndex = Random.Range(0, _waypoints.Count);
-                    movementController.TryMoveTo(_waypoints[randomIndex]);
                     break;
             }
+        }
+
+        // TODO: This doesnt help if no fallback - consider a fallback swap to wander?
+
+        // returns a random valid waypoint from the list, preferring one different from _lastWaypoint when possible
+        private WaypointSo PickRandomValidWaypoint()
+        {
+            // make sure we have waypoints
+            if (_waypoints == null || _waypoints.Count == 0)
+            {
+                return null;
+            }
+
+            // get the last valid waypoint if it cant find one
+            WaypointSo fallbackMatch = null;
+            int startIndex = Random.Range(0, _waypoints.Count);
+
+            // get the list of waypoints
+            for (int i = 0; i < _waypoints.Count; i++)
+            {
+                // make sure it has a target and action
+                int index = (startIndex + i) % _waypoints.Count;
+                WaypointSo candidate = _waypoints[index];
+                if (candidate == null || !candidate.HasRuntimeTarget)
+                {
+                    continue;
+                }
+
+                // check against last waypoint to prevent repeats - prefer a new one
+                if (candidate != _lastWaypoint)
+                {
+                    return candidate;
+                }
+
+                // keep looking for valid options
+                if (fallbackMatch == null)
+                {
+                    fallbackMatch = candidate;
+                }
+            }
+
+            // if cant find a valid waypoint just get the fallback to allow movement
+            return fallbackMatch;
         }
     }
 }

@@ -3,9 +3,7 @@ using UnityEngine;
 
 namespace Game.NpcNavigation
 {
-    /// <summary>
-    /// defines an NPC its default physical movement limits and its supported moods
-    /// </summary>
+    // npcType is the npc build - ie "old bean" "jogger bean" "child bean" or "dumper truck" "car"
     [CreateAssetMenu(fileName = "NpcType", menuName = "Game/NPC/NPC Type")]
     public class NpcTypeSo : ScriptableObject
     {

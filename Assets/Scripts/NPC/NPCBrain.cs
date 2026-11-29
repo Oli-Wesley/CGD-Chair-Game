@@ -2,9 +2,8 @@ using UnityEngine;
 
 namespace Game.NpcNavigation
 {
-    /// <summary>
-    /// coordinates NPC limits mood priority and timers active objectives and movement
-    /// </summary>
+    // brain of the NPC - takes all the factors and passes these to movement - makes decisions
+    // based on mood and triggers
     [RequireComponent(typeof(NPCMovementController))]
     public class NPCBrain : MonoBehaviour
     {

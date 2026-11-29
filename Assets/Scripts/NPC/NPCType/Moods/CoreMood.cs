@@ -1,8 +1,6 @@
 namespace Game.NpcNavigation
 {
-    /// <summary>
-    /// categories shared across NPC mood
-    /// </summary>
+    // mood Enum
     public enum CoreMood
     {
         Happy,

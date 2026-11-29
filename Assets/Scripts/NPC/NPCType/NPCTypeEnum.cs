@@ -1,8 +1,6 @@
 namespace Game.NpcNavigation
 {
-    /// <summary>
-    /// identifies the high-level type category of an NPC entity
-    /// </summary>
+    // npc type ENUM
     public enum NpcType
     {
         None = 0,

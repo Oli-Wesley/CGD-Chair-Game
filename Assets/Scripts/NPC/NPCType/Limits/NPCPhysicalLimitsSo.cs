@@ -2,9 +2,8 @@ using UnityEngine;
 
 namespace Game.NpcNavigation
 {
-    /// <summary>
-    /// stores base physical movement constraints for an NPC SO
-    /// </summary>
+    // physical limits of the npc type - fastest speed possible (in neutral mode), turning angle etc
+    // particularly relevant to vehicles
     [CreateAssetMenu(fileName = "NpcPhysicalLimits", menuName = "Game/NPC/Physical Limits")]
     public class NpcPhysicalLimitsSo : ScriptableObject
     {

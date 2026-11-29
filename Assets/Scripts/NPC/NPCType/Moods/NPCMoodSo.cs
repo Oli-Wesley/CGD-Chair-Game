@@ -2,9 +2,10 @@ using UnityEngine;
 
 namespace Game.NpcNavigation
 {
-    /// <summary>
-    /// individual reusable mood asset defining behavior modifiers for a single core mood
-    /// </summary>
+    // mood asset - can be unique to a type and should be used that way
+    // angry bean / happy bean / sad bean
+    // angry rat / happy rat / scared rat
+    // angry car driver / neutral car driver
     [CreateAssetMenu(fileName = "NpcMood", menuName = "Game/NPC/Mood")]
     public class NpcMoodSo : ScriptableObject
     {
