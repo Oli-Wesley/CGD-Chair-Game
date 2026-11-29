@@ -128,11 +128,15 @@ namespace Game.NpcNavigation
         // applys the movement and objective
         private void ApplyMovementAndObjective(float speedMultiplier, int extraAreas, NpcObjectiveSo targetObjective, bool forceEnterObjective)
         {
+            // combine mood speed multiplier with the target objectives speed multiplier
+            float objectiveMultiplier = targetObjective != null ? targetObjective.SpeedMultiplier : 1f;
+            float finalSpeedMultiplier = speedMultiplier * objectiveMultiplier;
+
             // checks we have valid movement limits and type
             if (_npcType != null && _npcType.DefaultPhysicalLimits != null)
             {
                 // set these on the movement controller
-                _movementController.ApplyMovementLimits(_npcType.DefaultPhysicalLimits, speedMultiplier, extraAreas);
+                _movementController.ApplyMovementLimits(_npcType.DefaultPhysicalLimits, finalSpeedMultiplier, extraAreas);
             }
 
             // compare the previous and new objective before overwriting - no unnessary changes
