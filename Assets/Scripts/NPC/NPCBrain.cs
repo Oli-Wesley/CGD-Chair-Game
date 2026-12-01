@@ -25,6 +25,13 @@ namespace Game.NpcNavigation
         private NpcObjectiveSo _activeObjective;
         private float _moodTimer;
 
+        // NEW - the MOOD
+        // emotional_state - the current emotional state of the npc - dictates what mood is applied
+        [SerializeField] private float _emotionalState = 25f;
+        // minimum and maximum emotional states
+        [SerializeField] private float _minEmotionalState = 0f;
+        [SerializeField] private float _maxEmotionalState = 100f;
+
         // per-NPC waypoint state so shared objective SOs dont overwrite details across NPCs
         private WaypointSo _lastWaypoint;
         private int _currentWaypointIndex;
