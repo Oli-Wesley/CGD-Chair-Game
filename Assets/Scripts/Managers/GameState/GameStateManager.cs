@@ -1,9 +1,11 @@
 using System;
 using System.Collections;
+using TMPro;
 using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unity.VisualScripting;
+using UnityEngine.Serialization;
 
 public enum GameState
 {
@@ -27,7 +29,7 @@ public class GameStateManager : MonoBehaviour
     [SerializeField] private  GameObject PauseUi;
     [SerializeField] private  GameObject GameOverUi;
 
-    public int scene_index = 0;
+    private int scene_index = 0;
     public GameState currentState { get; private set; }
     // TRANSITION DELAY - CAN BE CHANGED
     public int delay = 1;
@@ -49,6 +51,8 @@ public class GameStateManager : MonoBehaviour
     [SerializeField] private GameModeManager gameModeManager;
     [SerializeField] private PlayerScoreManager scoreManager;
     [SerializeField] private SceneLoader sceneLoader;
+    [SerializeField] private TMP_Text sceneNameText;
+    
 
     private void Awake()
     {
@@ -60,6 +64,8 @@ public class GameStateManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+        
+        sceneNameText.text = sceneLoader.GetPrettySceneNameFromIndex(scene_index);
     }
 
     private void Start()
@@ -69,6 +75,16 @@ public class GameStateManager : MonoBehaviour
         changeState(GameState.MainMenu);
     }
 
+    public void ChangeSceneIndex(int change)
+    {
+        var count = sceneLoader.GetSceneCount();
+        if (count == 0) return;
+
+        // wrapping
+        scene_index = ((scene_index + change) % count + count) % count;
+        sceneNameText.text = sceneLoader.GetPrettySceneNameFromIndex(scene_index);
+    }
+    
     // TRANSITION BETWEEN SCENES - RUN AS COROUTINE DELAY SET IN VARIABLE
     private IEnumerator _transitionToState(GameState newState)
     {
@@ -210,7 +226,7 @@ public class GameStateManager : MonoBehaviour
         }
         if (gameModeManager)
         {
-            gameModeManager.setActiveConditions(sceneLoader.getWinConditions(scene_index));
+            gameModeManager.setActiveConditions(sceneLoader.GetWinConditions(scene_index));
             gameModeManager.ResetGameMode();
         }
 

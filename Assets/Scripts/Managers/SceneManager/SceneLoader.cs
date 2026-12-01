@@ -1,9 +1,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
+using UnityEngine.Serialization;
 
 
 public class SceneLoader : MonoBehaviour
@@ -11,21 +12,38 @@ public class SceneLoader : MonoBehaviour
     [Serializable]
     private struct Data
     {
-        public string scene_name;
+        public string prettySceneName;
+#if UNITY_EDITOR
+        public SceneAsset sceneAsset;       
+#endif
+        [HideInInspector] public string sceneName; 
         public List<WinCondition> winConditions;
     }
     
     
+    [FormerlySerializedAs("scenes")]
     [Header("SCENE SETTINGS")]
-    [SerializeField] private List<Data> scenes = new List<Data>();
+    [SerializeField] private List<Data> _scenes = new List<Data>();
 
-    [SerializeField] private int current_scene_index = 0;
-
+    private int _currentSceneIndex = 0;
     private bool busy;
+    
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        for (int i = 0; i < _scenes.Count; i++)
+        {
+            var d = _scenes[i];
+            d.sceneName = d.sceneAsset != null ? d.sceneAsset.name : "";
+            _scenes[i] = d;   // write back: Data is a struct
+        }
+    }
+#endif
+    
     
     public void LoadScene(int index)
     {
-        if (index < 0 || index >= scenes.Count)
+        if (index < 0 || index >= _scenes.Count)
         {
             Debug.LogError($"Scene index {index} out of range", this);
             return;
@@ -37,21 +55,36 @@ public class SceneLoader : MonoBehaviour
         }
         StartCoroutine(SwitchScene(index));
     }
-    
-    public List<WinCondition> getWinConditions(int scene_index)
+
+    public int GetSceneCount()
     {
-        return scenes[scene_index].winConditions;
+        return _scenes.Count;
+    }
+
+    public string GetSceneNameFromIndex(int index)
+    {
+        return _scenes[index].sceneName;
+    }
+    
+    public string GetPrettySceneNameFromIndex(int index)
+    {
+        return _scenes[index].prettySceneName;
+    }
+    
+    public List<WinCondition> GetWinConditions(int scene_index)
+    {
+        return _scenes[scene_index].winConditions;
     }
 
     private IEnumerator SwitchScene(int index)
     {
         busy = true;
 
-        yield return UnloadScene(scenes[current_scene_index].scene_name);
+        yield return UnloadScene(_scenes[_currentSceneIndex].sceneName);
 
-        current_scene_index = index;
+        _currentSceneIndex = index;
         Debug.unityLogger.Log($"Switch scene index {index}");
-        yield return LoadSceneAdditively(scenes[current_scene_index].scene_name);
+        yield return LoadSceneAdditively(_scenes[_currentSceneIndex].sceneName);
 
         busy = false;
     }
@@ -77,14 +110,15 @@ public class SceneLoader : MonoBehaviour
             Debug.LogWarning($"Scene '{sceneName}' is already loaded");
         }
 
-        //TODO: default new object creation to new scene? do we want this?
+        //default new object creation to new scene? do we want this? 
         //SceneManager.SetActiveScene(scene);
     }
 
     private IEnumerator UnloadScene(string sceneName)
     {
         Scene scene = SceneManager.GetSceneByName(sceneName);
-        if (!scene.isLoaded) yield break;
+        if (!scene.isLoaded)
+            yield break;
 
         Debug.Log($"Unloading additive scene: {sceneName}");
         var op = SceneManager.UnloadSceneAsync(scene);
