@@ -27,7 +27,7 @@ public class GameStateManager : MonoBehaviour
     [SerializeField] private  GameObject PauseUi;
     [SerializeField] private  GameObject GameOverUi;
 
-   
+    public int scene_index = 0;
     public GameState currentState { get; private set; }
     // TRANSITION DELAY - CAN BE CHANGED
     public int delay = 1;
@@ -191,6 +191,18 @@ public class GameStateManager : MonoBehaviour
     }
     public void RestartGame()
     {
+        
+        // RESET MAP
+        if (!sceneLoader)
+        {
+            sceneLoader = FindAnyObjectByType<SceneLoader>();
+        }
+        if (sceneLoader)
+        {
+            //TODO: move this to ui or automatic selection during tournament mode.
+            sceneLoader.LoadScene(scene_index);
+        }
+        
         // RESET WIN
         if (!gameModeManager)
         {
@@ -198,6 +210,7 @@ public class GameStateManager : MonoBehaviour
         }
         if (gameModeManager)
         {
+            gameModeManager.setActiveConditions(sceneLoader.getWinConditions(scene_index));
             gameModeManager.ResetGameMode();
         }
 
@@ -209,16 +222,6 @@ public class GameStateManager : MonoBehaviour
         if (scoreManager)
         {
             scoreManager.ResetAllScores();
-        }
-
-        // RESET MAP
-        if (!sceneLoader)
-        {
-            sceneLoader = FindAnyObjectByType<SceneLoader>();
-        }
-        if (sceneLoader)
-        {
-            sceneLoader.UnloadAndReloadScene();
         }
     }
 

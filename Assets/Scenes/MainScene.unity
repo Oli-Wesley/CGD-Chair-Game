@@ -1042,6 +1042,7 @@ MonoBehaviour:
   PlayUi: {fileID: 576998016}
   PauseUi: {fileID: 0}
   GameOverUi: {fileID: 1913993151}
+  scene_index: 1
   delay: 1
   GameOverMenuButton: {fileID: 104581817}
   GameOverQuitButton: {fileID: 1027116662}
@@ -2211,7 +2212,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73d64cd35396ae8419e077c483235d71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  sceneToLoad: DanielCityScene
+  scenes:
+  - scene_name: DanielCityScene
+    winConditions:
+    - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
+  - scene_name: Playground Level
+    winConditions:
+    - {fileID: 11400000, guid: bb2b26b47be0cea438cefaba1a53fb5a, type: 2}
+  current_scene_index: 0
 --- !u!4 &2092007716
 Transform:
   m_ObjectHideFlags: 0
