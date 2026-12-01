@@ -48959,11 +48959,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5923801270726669999, guid: 7cf85ad2ddc1a09429a0fb5882d8a1fc, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 4.94
+      value: 1.23
       objectReference: {fileID: 0}
     - target: {fileID: 5923801270726669999, guid: 7cf85ad2ddc1a09429a0fb5882d8a1fc, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -8.85
+      value: -3.76
       objectReference: {fileID: 0}
     - target: {fileID: 5923801270726669999, guid: 7cf85ad2ddc1a09429a0fb5882d8a1fc, type: 3}
       propertyPath: m_LocalRotation.w
@@ -48995,7 +48995,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 3636399239713349346, guid: 7cf85ad2ddc1a09429a0fb5882d8a1fc, type: 3}
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 1548829327461591416, guid: 7cf85ad2ddc1a09429a0fb5882d8a1fc, type: 3}
+    - {fileID: 9133658428629386694, guid: 7cf85ad2ddc1a09429a0fb5882d8a1fc, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 3073936153010395356, guid: 7cf85ad2ddc1a09429a0fb5882d8a1fc, type: 3}
@@ -51926,6 +51928,12 @@ MonoBehaviour:
   _npcType: {fileID: 11400000, guid: e6f8731192edc444dbee04ff0bae4b46, type: 2}
   _defaultMood: 2
   _defaultObjective: {fileID: 11400000, guid: abc1eff13ff73604aa3f9e288c3e077f, type: 2}
+  _worldStateTracker: {fileID: 0}
+  _emotionTickInterval: 0.5
+  _emotionTickAmount: 1
+  _emotionalState: 25
+  _minEmotionalState: 0
+  _maxEmotionalState: 100
 --- !u!114 &981113558
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71987,6 +71995,12 @@ MonoBehaviour:
   _npcType: {fileID: 11400000, guid: e6f8731192edc444dbee04ff0bae4b46, type: 2}
   _defaultMood: 2
   _defaultObjective: {fileID: 11400000, guid: 3bc83ab3046c9cb47abd6ea788de0891, type: 2}
+  _worldStateTracker: {fileID: 0}
+  _emotionTickInterval: 0.5
+  _emotionTickAmount: 1
+  _emotionalState: 25
+  _minEmotionalState: 0
+  _maxEmotionalState: 100
 --- !u!114 &1355903210
 MonoBehaviour:
   m_ObjectHideFlags: 0

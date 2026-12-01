@@ -21,9 +21,9 @@ public class WorldStateTracker : MonoBehaviour
     private float _timer;
 
     // public exposed variable of world state (float value)
-    public float WorldState => _worldState;
+    public float WorldStateFloat => _worldState;
     // public exposed variable of current milestone - maybe rename?
-    public EmotionMilestones CurrentMilestone => _currentMilestone;
+    public EmotionMilestones WorldEmotion => _currentMilestone;
 
     private void Start()
     {
@@ -105,7 +105,7 @@ public class WorldStateTracker : MonoBehaviour
         return EmotionMilestones.Happy;
     }
 
-
+    // DEBUG STUFF - TO BE DELETED
     [SerializeField] private bool _showDebugOverlay = true;
 
     private void OnGUI()
