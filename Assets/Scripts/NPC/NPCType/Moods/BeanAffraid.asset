@@ -15,6 +15,7 @@ MonoBehaviour:
   _coreMood: 4
   _priority: 100
   _duration: 5
-  _speedMultiplier: 10
+  _speedMultiplier: 2
+  _moodMaterial: {fileID: 2100000, guid: 1a64789174e08364096adb0c3ab053e2, type: 2}
   _linkedObjective: {fileID: 11400000, guid: abc1eff13ff73604aa3f9e288c3e077f, type: 2}
   _additionalAllowedAreas: 48

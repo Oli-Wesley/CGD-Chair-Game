@@ -1,8 +1,8 @@
 public enum RubbishThresholds
 {
     Happy = 0,
-    Neutral = 25,
-    Sad = 50,
-    Angry = 150,
-    Apocalypse = 250,
+    Neutral = 15,
+    Sad = 40,
+    Angry = 75,
+    Apocalypse = 120,
 }

@@ -30163,6 +30163,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 586674143}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!137 &591651914 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5687751755612189531, guid: 7cf85ad2ddc1a09429a0fb5882d8a1fc, type: 3}
+  m_PrefabInstance: {fileID: 914153052}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &592445026
 GameObject:
   m_ObjectHideFlags: 0
@@ -48953,6 +48958,10 @@ PrefabInstance:
       propertyPath: m_EditorClassIdentifier
       value: Assembly-CSharp::NPC.Wandering
       objectReference: {fileID: 0}
+    - target: {fileID: 5687751755612189531, guid: 7cf85ad2ddc1a09429a0fb5882d8a1fc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1a64789174e08364096adb0c3ab053e2, type: 2}
     - target: {fileID: 5923801270726669999, guid: 7cf85ad2ddc1a09429a0fb5882d8a1fc, type: 3}
       propertyPath: m_LocalPosition.x
       value: -19.02026
@@ -51924,10 +51933,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fad79d7b8f83fd545aa81f3c36b3ddee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.NpcNavigation.NPCBrain
-  _NPCtype: 0
+  _NPCtype: 1
   _npcType: {fileID: 11400000, guid: e6f8731192edc444dbee04ff0bae4b46, type: 2}
-  _defaultMood: 2
   _defaultObjective: {fileID: 11400000, guid: abc1eff13ff73604aa3f9e288c3e077f, type: 2}
+  _targetRenderer: {fileID: 591651914}
   _worldStateTracker: {fileID: 0}
   _emotionTickInterval: 0.5
   _emotionTickAmount: 1
@@ -71993,8 +72002,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.NpcNavigation.NPCBrain
   _NPCtype: 1
   _npcType: {fileID: 11400000, guid: e6f8731192edc444dbee04ff0bae4b46, type: 2}
-  _defaultMood: 2
   _defaultObjective: {fileID: 11400000, guid: 3bc83ab3046c9cb47abd6ea788de0891, type: 2}
+  _targetRenderer: {fileID: 1355903211}
   _worldStateTracker: {fileID: 0}
   _emotionTickInterval: 0.5
   _emotionTickAmount: 1
@@ -72013,6 +72022,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fc2102a2545800448fa01538176d112, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.NpcNavigation.NPCMovementController
+--- !u!137 &1355903211 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 929514338775069460, guid: f09b6af4701a1a146a6175a9db99adb6, type: 3}
+  m_PrefabInstance: {fileID: 1355903206}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1357391812
 GameObject:
   m_ObjectHideFlags: 0

@@ -29,6 +29,10 @@ namespace Game.NpcNavigation
         [Tooltip("Multiplier applied to base movement speed while this mood is active (1.0 = normal speed).")]
         [SerializeField] private float _speedMultiplier = DEFAULT_SPEED_MULTIPLIER;
 
+        [Header("Visuals")]
+        [Tooltip("Optional material applied to the NPC when this mood is active.")]
+        [SerializeField] private Material _moodMaterial;
+
         [Header("Objective & Navigation Access")]
         [Tooltip("Optional objective asset that takes over while this mood is active; leave empty to keep the NPC's default objective.")]
         [SerializeField] private NpcObjectiveSo _linkedObjective;
@@ -65,6 +69,18 @@ namespace Game.NpcNavigation
             get
             {
                 return _speedMultiplier;
+            }
+        }
+
+        // AT THE MOMENT
+        // we just pass in the mood material - this is for bean faces
+        // if we customise this for other npc types we may also want to specify a slot
+        // like an enum value of available slots to make the npc generic
+        public Material MoodMaterial
+        {
+            get
+            {
+                return _moodMaterial;
             }
         }
 

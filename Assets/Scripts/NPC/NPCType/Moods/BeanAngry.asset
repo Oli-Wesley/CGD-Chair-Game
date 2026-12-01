@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68a2c0540f70a1242be778a8c02ac406, type: 3}
+  m_Name: BeanAngry
+  m_EditorClassIdentifier: Assembly-CSharp::Game.NpcNavigation.NpcMoodSo
+  _coreMood: 3
+  _priority: 90
+  _duration: 10
+  _speedMultiplier: 1.5
+  _moodMaterial: {fileID: 2100000, guid: c7cfa871d35d3c94ea9b7d87020cef0f, type: 2}
+  _linkedObjective: {fileID: 0}
+  _additionalAllowedAreas: 0

@@ -12,15 +12,17 @@ namespace Game.NpcNavigation
         [SerializeField] private NpcType _NPCtype = NpcType.None;
         // scriptable type
         [SerializeField] private NpcTypeSo _npcType;
-        // ENUM mood default - dynamically driven by _emotionalState
-        [SerializeField] private CoreMood _defaultMood = CoreMood.Neutral;
 
         // NPC main objective state (ie to wander)
         [Header("Objectives")]
         [SerializeField] private NpcObjectiveSo _defaultObjective;
 
+        [Header("Visuals")]
+        // component on the bean whose material is updated when the mood changes (found in Awake if left unassigned)
+        [SerializeField] private Renderer _targetRenderer;
+
         [Header("World State & Emotion Tick")]
-        // reference to the scenes WorldStateTracker (found in Awake if left unassigned)
+        // optional override - automatically found across loaded scenes if left unassigned
         [SerializeField] private WorldStateTracker _worldStateTracker;
         // tick settings for how fast this NPCs emotional state moves toward the world milestone
         [SerializeField] private float _emotionTickInterval = 0.5f;
@@ -30,6 +32,7 @@ namespace Game.NpcNavigation
         private NPCMovementController _movementController;
         private NpcMoodSo _activeMood;
         private NpcObjectiveSo _activeObjective;
+        private Material _defaultMaterial;
         private float _moodTimer;
 
         // NEW - the MOOD
@@ -39,9 +42,8 @@ namespace Game.NpcNavigation
         [SerializeField] private float _minEmotionalState = 0f;
         [SerializeField] private float _maxEmotionalState = 100f;
 
-        // personal milestone (from _emotionalState) and target milestone (from WorldEmotion)
+        // NPC own emotional milestone derived from _emotionalState
         private EmotionMilestones _currentEmotion;
-        private EmotionMilestones _targetEmotion;
         private float _emotionTickTimer;
 
         // per-NPC waypoint state so shared objective SOs dont overwrite details across NPCs
@@ -62,24 +64,38 @@ namespace Game.NpcNavigation
         /// do npcs need a threshold? and moods which trigger when the threshold is reached?
         /// </summary>
 
-        // get the movement controller in init
+        // get the movement controller and target renderer in init
         private void Awake()
         {
             _movementController = GetComponent<NPCMovementController>();
 
-            // find the WorldStateTracker automatically if not wired in the Inspector (helpful for spawned NPC prefabs)
-            if (_worldStateTracker == null)
+            // find the Renderer on this bean if not explicitly assigned in the Inspector
+            if (_targetRenderer == null)
             {
-                _worldStateTracker = FindFirstObjectByType<WorldStateTracker>();
+                _targetRenderer = GetComponentInChildren<Renderer>();
+            }
+
+            // cache starting material so mood assets without a material can fall back cleanly
+            if (_targetRenderer != null)
+            {
+                _defaultMaterial = _targetRenderer.sharedMaterial;
             }
         }
 
-        // when we start reset to the stored default mood
+        // when we start reset to the neutral baseline mood
         // START IS READY()
         private void Start()
         {
-            InitializeEmotionMilestone();
+            TryFindWorldStateTracker();
+            Debug.Log($"[{name}] Start -> WorldStateTracker found: {_worldStateTracker != null}, WorldEmotion: {(_worldStateTracker != null ? _worldStateTracker.WorldEmotion.ToString() : "none")}", this);
+            EmotionMilestones startEmotion = _worldStateTracker != null
+                ? _worldStateTracker.WorldEmotion
+                : EmotionMilestones.Neutral;
+
+            _emotionalState = Mathf.Clamp((float)startEmotion, _minEmotionalState, _maxEmotionalState);
+            _currentEmotion = GetMilestoneFromFloat(_emotionalState);
             ResetToDefaultMood();
+            ApplyMilestoneMood(_currentEmotion);
         }
 
         private void Update()
@@ -94,7 +110,7 @@ namespace Game.NpcNavigation
                 _moodTimer -= Time.deltaTime;
                 if (_moodTimer <= 0f)
                 {
-                    // back to default mood (dictated by the current _emotionalState tick value)
+                    // back to the neutral baseline mood
                     ResetToDefaultMood();
                 }
             }
@@ -108,35 +124,25 @@ namespace Game.NpcNavigation
             }
         }
 
-        // sets the starting milestone clamps _emotionalState and syncs _defaultMood on startup
-        private void InitializeEmotionMilestone()
+        private void TryFindWorldStateTracker()
         {
-            // default to happy (as a fallback)
-            _targetEmotion = EmotionMilestones.Neutral;
-
-            // if we have a tracker set the target to the world state target emotion - as dictated by the world tracker
-            if (_worldStateTracker != null)
+            if (_worldStateTracker == null)
             {
-                _targetEmotion = _worldStateTracker.WorldEmotion;
+                _worldStateTracker = FindFirstObjectByType<WorldStateTracker>();
             }
-
-            // set the emotional state (float value) based on the target emotion (numeric value) within the min
-            // and max values allowed (0-100)
-            _emotionalState = Mathf.Clamp((float)_targetEmotion, _minEmotionalState, _maxEmotionalState);
-            SyncPersonalEmotionState();
         }
 
         // ticks _emotionalState up or down toward _worldStateTracker.WorldEmotion
         private void UpdateEmotionMilestone()
         {
-            // if no tracker return and ignore
             if (_worldStateTracker == null)
             {
-                return;
+                TryFindWorldStateTracker();
+                if (_worldStateTracker == null)
+                {
+                    return;
+                }
             }
-
-            // grab the latest world emotion
-            _targetEmotion = _worldStateTracker.WorldEmotion;
 
             // tick the timer based on the interval
             _emotionTickTimer += Time.deltaTime;
@@ -146,97 +152,94 @@ namespace Game.NpcNavigation
             }
             _emotionTickTimer -= _emotionTickInterval;
 
-            // get the numeric value of the target emotion
-            float targetValue = (float)_targetEmotion;
 
-            // move up or down toward the target milestone clamped between min and max
+            // move up or down toward the world's current emotion milestone, clamped between min and max
+            float targetValue = (float)_worldStateTracker.WorldEmotion;
             float nextValue = Mathf.MoveTowards(_emotionalState, targetValue, _emotionTickAmount);
             _emotionalState = Mathf.Clamp(nextValue, _minEmotionalState, _maxEmotionalState);
 
-            // update emotion and mood from the new _emotionalState float
-            SyncPersonalEmotionState();
+            // update personal milestone from the new _emotionalState float
+            EmotionMilestones previousMilestone = _currentEmotion;
+            _currentEmotion = GetMilestoneFromFloat(_emotionalState);
+
+            Debug.Log($"[{name}] EmotionalState: {_emotionalState:F2} | Milestone: {_currentEmotion}", this);
+
+            // apply the mood/material corresponding to the milestone whenever it changes
+            if (_currentEmotion != previousMilestone)
+            {
+                ApplyMilestoneMood(_currentEmotion);
+            }
+        }
+
+        // updates the baseline mood/material when the NPC's personal milestone changes
+        private void ApplyMilestoneMood(EmotionMilestones milestone)
+        {
+            // keep an active temporary trigger mood until its timer expires
+            if (_moodTimer > 0f)
+            {
+                return;
+            }
+
+            CoreMood mappedMood = MilestoneToCoreMood(milestone);
+            NpcMoodSo moodAsset = _npcType != null ? _npcType.GetMood(mappedMood) : null;
+            if (moodAsset != null)
+            {
+                ApplyMoodAsset(moodAsset, isBaselineMood: true);
+            }
+        }
+
+        // maps an emotional milestone to its corresponding CoreMood slot
+        private CoreMood MilestoneToCoreMood(EmotionMilestones milestone)
+        {
+            switch (milestone)
+            {
+                case EmotionMilestones.Apocalpyse:
+                    return CoreMood.Apocalypse;
+                case EmotionMilestones.Angry:
+                    return CoreMood.Angry;
+                case EmotionMilestones.Sad:
+                    return CoreMood.Sad;
+                case EmotionMilestones.Happy:
+                    return CoreMood.Happy;
+                case EmotionMilestones.Neutral:
+                    return CoreMood.Neutral;
+                default:
+                    return CoreMood.Neutral;
+            }
         }
 
         // allows external events/triggers to spike or drop _emotionalState immediately
-        // the tick loop will then gradually pull _emotionalState back toward _targetMilestone
+        // the tick loop will then gradually pull _emotionalState back toward the world emotion
         // NOT YET TESTED - THIS IN THEORY SHOULD WORK, NEED TO RESOLVE TRIGGERS?
         // TODO: TRIGGERS
         public void ApplyEmotionalImpact(float delta)
         {
             _emotionalState = Mathf.Clamp(_emotionalState + delta, _minEmotionalState, _maxEmotionalState);
-            SyncPersonalEmotionState();
-        }
-
-        // updates the NPC personal Emotion and Mood from _emotionalState
-        private void SyncPersonalEmotionState()
-        {
             _currentEmotion = GetMilestoneFromFloat(_emotionalState);
-
-            // evaluate what the baseline mood should be at this emotional state value
-            CoreMood newBaselineMood = GetMoodForEmotionalState(_emotionalState);
-            if (newBaselineMood != _defaultMood)
-            {
-                _defaultMood = newBaselineMood;
-
-                // only switch the active mood immediately if no temporary trigger mood is running
-                // ie if currently on a mood timer for scared - dont update and switch out yet
-                if (_moodTimer <= 0f)
-                {
-                    ResetToDefaultMood();
-                }
-            }
         }
 
-        // maps the NPCs 0-100 emotional state float to its own EmotionMilestones state
+        // retrieves the milestone from the float value - internal 
         private EmotionMilestones GetMilestoneFromFloat(float value)
         {
-            if (value >= (float)EmotionMilestones.Apocalpyse)
+            switch (true)
             {
-                return EmotionMilestones.Apocalpyse;
+                case true when value >= (float)EmotionMilestones.Apocalpyse:
+                    return EmotionMilestones.Apocalpyse;
+                case true when value >= (float)EmotionMilestones.Angry:
+                    return EmotionMilestones.Angry;
+                case true when value >= (float)EmotionMilestones.Sad:
+                    return EmotionMilestones.Sad;
+                case true when value >= (float)EmotionMilestones.Neutral:
+                    return EmotionMilestones.Neutral;
+                default:
+                    return EmotionMilestones.Happy;
             }
-
-            if (value >= (float)EmotionMilestones.Angry)
-            {
-                return EmotionMilestones.Angry;
-            }
-
-            if (value >= (float)EmotionMilestones.Sad)
-            {
-                return EmotionMilestones.Sad;
-            }
-
-            if (value >= (float)EmotionMilestones.Neutral)
-            {
-                return EmotionMilestones.Neutral;
-            }
-
-            return EmotionMilestones.Happy;
-        }
-
-        // maps the 0-100 emotional state float to the corresponding CoreMood baseline
-        private CoreMood GetMoodForEmotionalState(float emotionalState)
-        {
-            if (emotionalState >= (float)EmotionMilestones.Angry)
-            {
-                return CoreMood.Angry;
-            }
-
-            if (emotionalState >= (float)EmotionMilestones.Sad)
-            {
-                return CoreMood.Sad;
-            }
-
-            if (emotionalState >= (float)EmotionMilestones.Neutral)
-            {
-                return CoreMood.Neutral;
-            }
-
-            return CoreMood.Happy;
         }
 
         // overloaded function based on enum allowing scripts to force the mood change based on the enum
         // useful for TRIGGERS?
         // TODO: this is for triggers!
+        // IE we need to look at how we trigger fear (outside of the general world mood)
         public bool TrySetMood(CoreMood targetMood, bool force = false)
         {
             return _npcType != null && TrySetMood(_npcType.GetMood(targetMood), force);
@@ -255,33 +258,55 @@ namespace Game.NpcNavigation
                 return false;
             }
 
-            ApplyMoodAsset(candidate);
+            // apply the mood asset 
+            ApplyMoodAsset(candidate, isBaselineMood: false);
             return true;
         }
 
-        // reset the npc to its baseline mood clearing timers and resetting base objectives
+        // reset the npc to its neutral baseline mood clearing timers and resetting base objectives
         public void ResetToDefaultMood()
         {
-            NpcMoodSo defaultAsset = _npcType != null ? _npcType.GetMood(_defaultMood) : null;
-            if (defaultAsset != null)
+            NpcMoodSo neutralAsset = _npcType != null ? _npcType.GetMood(CoreMood.Neutral) : null;
+            if (neutralAsset != null)
             {
-                ApplyMoodAsset(defaultAsset);
+                ApplyMoodAsset(neutralAsset, isBaselineMood: true);
                 return;
             }
 
             _activeMood = null;
             _moodTimer = 0f;
+            ApplyMoodMaterial(_defaultMaterial);
             ApplyMovementAndObjective(1f, 0, _defaultObjective, forceEnterObjective: true);
         }
 
-        // commits a mood asset (SO) as active mood, sets the timer and objective and activates these
-        private void ApplyMoodAsset(NpcMoodSo mood)
+        // commits a mood asset (SO) as active mood sets the timer material and objective and activates these
+        private void ApplyMoodAsset(NpcMoodSo mood, bool isBaselineMood)
         {
             _activeMood = mood;
-            _moodTimer = mood.CoreMood == _defaultMood ? 0f : Mathf.Max(0f, mood.Duration);
+
+            // neutral baseline has no timer; temporary trigger moods use Duration
+            _moodTimer = isBaselineMood ? 0f : Mathf.Max(0f, mood.Duration);
+
+            Debug.Log($"[{name}] ApplyMoodAsset -> Mood: {mood.name}, Baseline: {isBaselineMood}, Material: {(mood.MoodMaterial != null ? mood.MoodMaterial.name : "NULL")}, Renderer: {(_targetRenderer != null ? _targetRenderer.name : "NULL")}", this);
+
+            // apply the material defined on this mood asset to the target bean component
+            ApplyMoodMaterial(mood.MoodMaterial);
 
             NpcObjectiveSo nextObjective = mood.LinkedObjective != null ? mood.LinkedObjective : _defaultObjective;
             ApplyMovementAndObjective(mood.SpeedMultiplier, mood.AdditionalAreaMask, nextObjective, forceEnterObjective: true);
+        }
+
+        // updates the target bean components material when the mood changes
+        private void ApplyMoodMaterial(Material moodMaterial)
+        {
+            if (_targetRenderer == null)
+            {
+                return;
+            }
+
+            Material chosen = moodMaterial != null ? moodMaterial : _defaultMaterial;
+            _targetRenderer.sharedMaterial = chosen;
+            Debug.Log($"[{name}] ApplyMoodMaterial set {_targetRenderer.name}.sharedMaterial to {(chosen != null ? chosen.name : "NULL")} (now: {(_targetRenderer.sharedMaterial != null ? _targetRenderer.sharedMaterial.name : "NULL")})", this);
         }
 
         // applys the movement and objective

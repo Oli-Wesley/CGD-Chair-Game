@@ -25,10 +25,14 @@ public class CrownController : MonoBehaviour
 
     private void Awake()
     {
+        enabled = false;
         _particles = GetComponent<ParticleSystem>();
         _meshRenderer = GetComponent<MeshRenderer>();
-        m_playerSpawner  = FindFirstObjectByType<PlayerSpawner>();
-        _particles.Stop();
+        m_playerSpawner = FindFirstObjectByType<PlayerSpawner>();
+        if (_particles != null)
+        {
+            _particles.Stop();
+        }
     }
 
     private void Update()

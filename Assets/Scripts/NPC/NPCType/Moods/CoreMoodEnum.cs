@@ -7,6 +7,7 @@ namespace Game.NpcNavigation
         Sad,
         Neutral,
         Angry,
-        Afraid
+        Afraid,
+        Apocalypse,
     }
 }

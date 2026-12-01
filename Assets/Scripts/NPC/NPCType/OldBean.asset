@@ -13,5 +13,16 @@ MonoBehaviour:
   m_Name: OldBean
   m_EditorClassIdentifier: Assembly-CSharp::Game.NpcNavigation.NpcTypeSo
   _defaultPhysicalLimits: {fileID: 11400000, guid: 723c730920d356e43a611b9cdda08820, type: 2}
-  _moods:
-  - {fileID: 11400000, guid: 5474280cabca9c645904250a45336311, type: 2}
+  _moodSlots:
+  - Mood: 0
+    MoodAsset: {fileID: 11400000, guid: 24804dc293c05064eb6beb56f0ffcc40, type: 2}
+  - Mood: 1
+    MoodAsset: {fileID: 11400000, guid: 53044e5e0aeb47244962e74c84b315b1, type: 2}
+  - Mood: 2
+    MoodAsset: {fileID: 11400000, guid: 9b6d7e48676c39946b782cdecaad48f0, type: 2}
+  - Mood: 3
+    MoodAsset: {fileID: 11400000, guid: 32dc26b3e189b304ba136d1a0fcbb9d6, type: 2}
+  - Mood: 4
+    MoodAsset: {fileID: 11400000, guid: 5474280cabca9c645904250a45336311, type: 2}
+  - Mood: 5
+    MoodAsset: {fileID: 11400000, guid: e39ffde913f21b349bcfefb99c172657, type: 2}
