@@ -36,6 +36,9 @@ public class CrownController : MonoBehaviour
         if (!m_playerSpawner)
             m_playerSpawner  = FindFirstObjectByType<PlayerSpawner>(); 
         var players = m_playerSpawner.GetAllPlayersInScoreOrder();
+        
+        // return if in singleplayer. 
+        if (players.Count <=1 ) return;
         switch (state)
         {
             case State.Idle:

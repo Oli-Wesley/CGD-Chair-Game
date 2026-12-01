@@ -115,7 +115,8 @@ namespace Interaction
 
             if (startOnAwake) _isSpawning = true;
             else _isSpawning = false;
-
+            
+            //TODO: fix this, cannot find if loaded into other scene first.
             rubbishParent = GameObject.Find("@ RubbishParent").transform;
             ResetValues();
         }

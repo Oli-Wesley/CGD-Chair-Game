@@ -427,6 +427,54 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 790.5
       objectReference: {fileID: 0}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[2].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 705205082}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
+      value: 
+      objectReference: {fileID: 705205081}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[2].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: ChangeSceneIndex
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: GameStateManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[2].m_TargetAssemblyTypeName
+      value: UnityEngine.AudioSource, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_IntArgument
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4494424037463829987, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 4923913954776138975, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
       propertyPath: m_text
       value: ChairBourne
@@ -567,6 +615,10 @@ PrefabInstance:
       propertyPath: m_text
       value: 'Version: 0.1.0'
       objectReference: {fileID: 0}
+    - target: {fileID: 6262795053414335838, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 705205082}
     - target: {fileID: 6476729192280980593, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -442
@@ -681,6 +733,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 544129443171779793, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
   m_PrefabInstance: {fileID: 323617435}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &323617438 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 892465493839245817, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+  m_PrefabInstance: {fileID: 323617435}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &323761435
 GameObject:
   m_ObjectHideFlags: 0
@@ -1048,7 +1111,8 @@ MonoBehaviour:
   EnableDelay: 3
   gameModeManager: {fileID: 997462383}
   scoreManager: {fileID: 997462385}
-  sceneLoader: {fileID: 0}
+  sceneLoader: {fileID: 2092007715}
+  sceneNameText: {fileID: 323617438}
 --- !u!4 &705205083
 Transform:
   m_ObjectHideFlags: 0
@@ -1704,13 +1768,12 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1533352187}
-  - {fileID: 465881108}
   - {fileID: 2092007716}
+  - {fileID: 465881108}
+  - {fileID: 1533352187}
   - {fileID: 705205083}
   - {fileID: 1132227680}
   - {fileID: 997462384}
-  - {fileID: 1943511945}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1913993150
@@ -2010,7 +2073,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1864526569}
+  m_Father: {fileID: 1944055056}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1944055055
 GameObject:
@@ -2040,7 +2103,8 @@ Transform:
   m_LocalPosition: {x: -46.16605, y: 0, z: 37.85055}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1943511945}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1974044678
@@ -2193,7 +2257,7 @@ GameObject:
   - component: {fileID: 2092007716}
   - component: {fileID: 2092007715}
   m_Layer: 0
-  m_Name: SceneManager
+  m_Name: // SceneManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2211,7 +2275,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73d64cd35396ae8419e077c483235d71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  sceneToLoad: DanielCityScene
+  _scenes:
+  - prettySceneName: City Level
+    sceneAsset: {fileID: 102900000, guid: 7b6f3b670ada7594dbcf5970fb7df39d, type: 3}
+    sceneName: DanielCityScene
+    winConditions:
+    - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
+  - prettySceneName: Playground Test
+    sceneAsset: {fileID: 0}
+    sceneName: 
+    winConditions:
+    - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
 --- !u!4 &2092007716
 Transform:
   m_ObjectHideFlags: 0
