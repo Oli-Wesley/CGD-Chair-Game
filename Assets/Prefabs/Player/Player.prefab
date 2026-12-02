@@ -138,22 +138,26 @@ MonoBehaviour:
   - type: 4
     color: {r: 0.4745098, g: 0.003921569, b: 0.003921569, a: 0}
     percentage: 0
+    displayPercentage: 0
     fan: {fileID: 0}
   - type: 3
     color: {r: 0.2784314, g: 0.5647059, b: 0.57254905, a: 0}
     percentage: 0
+    displayPercentage: 0
     fan: {fileID: 0}
   - type: 1
     color: {r: 0.6528301, g: 0.2869152, b: 0, a: 0}
     percentage: 0
+    displayPercentage: 0
     fan: {fileID: 0}
   interactionManager: {fileID: 6476799376833506541}
   rotationSpeed: -30
-  innerDiameter: 2.5
-  outerDiameter: 3
+  innerDiameter: 2
+  outerDiameter: 2.5
   sliceMaterial: {fileID: 2100000, guid: b7fc5d1fa6fb6ec43894cf2cb19eaaa0, type: 2}
   degreesPerSegment: 5
   _castShadows: 1
+  lerpSpeed: 5
 --- !u!1 &4334280600229984219
 GameObject:
   m_ObjectHideFlags: 0

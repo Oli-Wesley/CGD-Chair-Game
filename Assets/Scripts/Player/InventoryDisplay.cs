@@ -5,6 +5,7 @@ using InteractionTypes;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Serialization;
+using UnityEngine.Splines.Interpolators;
 
 public class InventoryDisplay : MonoBehaviour
 {
@@ -14,6 +15,7 @@ public class InventoryDisplay : MonoBehaviour
         public RubbishType type;
         public Color color;
         [HideInInspector] public float percentage;
+        [HideInInspector] public float displayPercentage;
         [HideInInspector] public GameObject fan;
         
         [NonSerialized] public Mesh mesh;
@@ -28,6 +30,7 @@ public class InventoryDisplay : MonoBehaviour
     [SerializeField] private Material sliceMaterial;         
     [SerializeField, Range(1f, 30f)] private float degreesPerSegment = 5f;
     [SerializeField] private ShadowCastingMode _castShadows =  ShadowCastingMode.Off;
+    [SerializeField] private float lerpSpeed = 2;
 
     private int max_rubish = 0;
     private float currentSpinAngle = 0f;
@@ -67,19 +70,25 @@ public class InventoryDisplay : MonoBehaviour
         var didChange = false;
         foreach (var data in targetSlices)
         {
-            var oldPercent = data.percentage;
+            var old_percentage = data.displayPercentage;
             data.percentage = (float)interactionManager.GetRubbishCountForType(data.type) / max_rubish;
+            data.displayPercentage = Mathf.Lerp(data.displayPercentage, data.percentage, Time.deltaTime * lerpSpeed);
+            // when near enough just set it.
+            if (Mathf.Abs(data.displayPercentage - data.percentage) < 0.002)
+            {
+                data.displayPercentage = data.percentage;
+            }
 
-            if (oldPercent != data.percentage)
+            if (data.displayPercentage != old_percentage)
                 didChange = true;
         }
-        if (!didChange) 
-                return;
+        if (!didChange)
+            return;
         
         var startAngle = 0f;
         foreach (var data in targetSlices)
         {
-            var sweep = Mathf.Clamp(data.percentage, 0f, 1f) * 360f;
+            var sweep = Mathf.Clamp(data.displayPercentage, 0f, 1f) * 360f;
             sweep = Mathf.Min(sweep, 360f - startAngle); // never overflow the full circle
             
             BuildRingSegment(data.mesh, startAngle, sweep);
