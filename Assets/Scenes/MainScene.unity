@@ -2282,8 +2282,13 @@ MonoBehaviour:
     winConditions:
     - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
   - prettySceneName: Playground Test
-    sceneAsset: {fileID: 0}
-    sceneName: 
+    sceneAsset: {fileID: 102900000, guid: 842dda5daf33abd48800d9a43e43a032, type: 3}
+    sceneName: PlaygroundLevel
+    winConditions:
+    - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
+  - prettySceneName: Incinerator
+    sceneAsset: {fileID: 102900000, guid: fd03be86eabb6a74eb488857805e8c16, type: 3}
+    sceneName: LevelTemplate
     winConditions:
     - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
 --- !u!4 &2092007716
