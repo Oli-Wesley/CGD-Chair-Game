@@ -11,6 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/DanielCityScene.unity
     guid: 7b6f3b670ada7594dbcf5970fb7df39d
+  - enabled: 1
+    path: Assets/Scenes/ParkLevelHarrison.unity
+    guid: 475ab3a72cef00247b07bb57627c68df
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 92b52a6390b73ad4eb2fe1c7d840b57d, type: 3}
