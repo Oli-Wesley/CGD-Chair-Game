@@ -90,6 +90,70 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1928528013364218171
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1528352101856841944}
+  - component: {fileID: 494740830110420861}
+  m_Layer: 6
+  m_Name: InventoryDisplay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1528352101856841944
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1928528013364218171}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: -0.812, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1085705360260728098}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+--- !u!114 &494740830110420861
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1928528013364218171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab49827b56fdf148b37e0f40d498e9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  targetSlices:
+  - type: 4
+    color: {r: 0.4745098, g: 0.003921569, b: 0.003921569, a: 0}
+    percentage: 0
+    fan: {fileID: 0}
+  - type: 3
+    color: {r: 0.2784314, g: 0.5647059, b: 0.57254905, a: 0}
+    percentage: 0
+    fan: {fileID: 0}
+  - type: 1
+    color: {r: 0.6528301, g: 0.2869152, b: 0, a: 0}
+    percentage: 0
+    fan: {fileID: 0}
+  interactionManager: {fileID: 6476799376833506541}
+  rotationSpeed: -30
+  innerDiameter: 2.5
+  outerDiameter: 3
+  sliceMaterial: {fileID: 2100000, guid: b7fc5d1fa6fb6ec43894cf2cb19eaaa0, type: 2}
+  degreesPerSegment: 5
+  _castShadows: 1
 --- !u!1 &4334280600229984219
 GameObject:
   m_ObjectHideFlags: 0
@@ -124,6 +188,7 @@ Transform:
   - {fileID: 8411773532071336284}
   - {fileID: 3126800470045848575}
   - {fileID: 1794794492516241837}
+  - {fileID: 1528352101856841944}
   m_Father: {fileID: 7929707648328275021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7532195915282984580
@@ -5032,7 +5097,7 @@ MonoBehaviour:
   flySpeed: 20
   arcHeight: 0.2
   minCollectDistance: 1.5
-  maxRubbishCount: -1
+  maxRubbishCount: 50
   dropOffRange: 3
 --- !u!114 &4189354310768717887
 MonoBehaviour:
@@ -10264,7 +10329,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 244356469376036875, guid: 87665a32ea7794371b416eb49a63d244, type: 3}
       propertyPath: spawnForce
-      value: 10
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 244356469376036875, guid: 87665a32ea7794371b416eb49a63d244, type: 3}
       propertyPath: startOnAwake
