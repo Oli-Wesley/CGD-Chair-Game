@@ -55,7 +55,8 @@ public class CrownController : MonoBehaviour
                 if (players[0].GetPlayerScore() == players[1].GetPlayerScore())
                 {
                     state = State.Idle;
-                    _particles.Play();
+                    if (players[0].GetPlayerScore()!= 0)
+                        _particles.Play();
                 }
                 break;
             case State.Disabled:
