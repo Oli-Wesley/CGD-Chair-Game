@@ -123,7 +123,7 @@ namespace Interaction
                     return;
                 }
 
-                _playerID = playerManager.m_playerCount;
+                _playerID = playerManager.playerCount;
             }
         
             // Pickup

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
 public class SceneInfo : MonoBehaviour
 {
@@ -11,46 +12,49 @@ public class SceneInfo : MonoBehaviour
     [SerializeField] public Transform[] spawnPoints;
     
     // [SerializeField] public SUPPORTEDGAMEMODES supportedModes;
+    private GameObject[] _respawns;
+    private PlayerSpawner _spawner;
     
-    private GameObject[] respawns;
-    private PlayerSpawner spawner;
+    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
-        respawns = GameObject.FindGameObjectsWithTag("SpawnPoint"); 
-        spawner = FindFirstObjectByType<PlayerSpawner>();
-        if (spawner)
-            spawner.SpawnAllPlayers();
+        _respawns = GameObject.FindGameObjectsWithTag("Respawn"); 
+        Debug.Log($"SceneInfoStart: found {_respawns.Length} spawn points");
+        _spawner = FindFirstObjectByType<PlayerSpawner>();
+        if (_spawner)
+            _spawner.SpawnAllPlayers();
         else
         {
             SceneManager.LoadScene("Scenes/MainScene");
+            
         }
     }
 
     private void OnDestroy()
     {
-        if (spawner)
-           spawner.DeSpawnAllPlayers();
+        if (_spawner)
+           _spawner.DeSpawnAllPlayers();
     }
 
-    public Transform getNearestSpawnPoint(Transform targetPosition)
+    public Transform GetNearestSpawnPoint(Transform targetPosition)
     {
-        Transform current_shortest = null;
+        Transform currentShortest = null;
         var shortestDistance = float.MaxValue;
-        foreach (var g in respawns)
+        
+        foreach (var g in _respawns)
         {
-            if (g == null) continue; 
             var dist = Vector3.Distance(targetPosition.position, g.transform.position);
             if (!(dist < shortestDistance)) continue;
-            current_shortest = g.transform;
+            currentShortest = g.transform;
             shortestDistance = dist;
         }
-        return current_shortest;
+        return currentShortest;
     }
 
-    public Transform getSpawnLocation(int player_id)
+    public Transform GetSpawnLocation(int playerID)
     {
-        return spawnPoints[player_id];
+        return spawnPoints[playerID];
     }
 }
 
