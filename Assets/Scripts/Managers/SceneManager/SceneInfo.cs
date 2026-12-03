@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Player;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class SceneInfo : MonoBehaviour
 {
@@ -12,16 +13,22 @@ public class SceneInfo : MonoBehaviour
     // [SerializeField] public SUPPORTEDGAMEMODES supportedModes;
     
     private GameObject[] respawns;
+    private PlayerSpawner spawner;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
-        respawns = GameObject.FindGameObjectsWithTag("SpawnPoint");
-        FindFirstObjectByType<PlayerSpawner>().SpawnAllPlayers();
+        respawns = GameObject.FindGameObjectsWithTag("SpawnPoint"); 
+        spawner = FindFirstObjectByType<PlayerSpawner>();
+        if (spawner)
+            spawner.SpawnAllPlayers();
+        else
+        {
+            SceneManager.LoadScene("Scenes/MainScene");
+        }
     }
 
     private void OnDestroy()
     {
-        var spawner = FindFirstObjectByType<PlayerSpawner>();
         if (spawner)
            spawner.DeSpawnAllPlayers();
     }

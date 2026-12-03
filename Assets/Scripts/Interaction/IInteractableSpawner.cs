@@ -69,7 +69,7 @@ namespace Interaction
         [Range(1.0f, 90.0f)][SerializeField] private float coneAngle = 45f;
         
         [Tooltip("The force applied on leaving the cone")]
-        [Range(10.0f, 100.0f)][SerializeField] private float spawnForce = 15f;
+        [Range(0, 1000.0f)][SerializeField] private float spawnForce = 15f;
 
         [Header("Eject Settings (Used by EjectObjects)")]
         [Tooltip("Seconds before ejected rubbish can be picked up again (stops the owner instantly re-collecting it)")]
@@ -115,7 +115,8 @@ namespace Interaction
 
             if (startOnAwake) _isSpawning = true;
             else _isSpawning = false;
-
+            
+            //TODO: fix this, cannot find if loaded into other scene first.
             rubbishParent = GameObject.Find("@ RubbishParent").transform;
             ResetValues();
         }
