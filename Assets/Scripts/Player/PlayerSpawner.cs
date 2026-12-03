@@ -53,7 +53,7 @@ namespace Player
             // configure player color and ID
             var playerManager = playerInput.transform.GetComponent<PlayerManager>();
             playerManager.playerColor = Colors[_mplayerCount];
-            playerManager.m_playerCount = _mplayerCount;
+            playerManager.playerCount = _mplayerCount;
             _players.Add(playerManager);
             
             // add the player to the CINEMACHINE TARGET GROUP
@@ -97,7 +97,7 @@ namespace Player
                 player.SpawnPlayer();
             }
 
-            //TODO: Move this to the rubbish pool, jank fix for alpha 
+            //TODO: Move this to just sent a signal to the rubbish pool, jank fix for alpha 
             var rubbish = GameObject.Find("@ RubbishParent").transform;
             int count = 0;
             while (rubbish.childCount != 0)

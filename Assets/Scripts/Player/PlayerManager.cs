@@ -4,45 +4,47 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
 namespace Player{
 public class PlayerManager : MonoBehaviour
 {
-    public int  m_playerCount;
+    public int  playerCount;
     public Color playerColor;
-    private SceneInfo scene_info;
-    private CinemachineTargetGroup  m_targetGroup;
-    private InteractionManager m_interactionManager;
+    private SceneInfo _sceneInfo;
+    private CinemachineTargetGroup  _targetGroup;
+    private InteractionManager _interactionManager;
     
     public void SpawnPlayer()
     {
-        scene_info = GameObject.Find("@ SCENE INFO").GetComponent<SceneInfo>();
+        _sceneInfo = GameObject.Find("@ SCENE INFO").GetComponent<SceneInfo>();
         SetPlayerActive(true);
         // spawn at the designated player start spawn points
-        var target =  scene_info.getSpawnLocation(m_playerCount);
+        var target =  _sceneInfo.GetSpawnLocation(playerCount);
         Teleport(target.position, target.rotation);
         gameObject.GetComponent<InteractionManager>().resetInventory();
         gameObject.GetComponent<PlayerController>().reset();
         
-        print("Spawned player (" + m_playerCount + ")");
+        print("Spawned player (" + playerCount + ")");
 
     }
     public void RespawnPlayer()
     {
-        if (!m_targetGroup)
+        if (!_targetGroup)
         {
-            m_targetGroup = GameObject.Find("Target Group").GetComponent<CinemachineTargetGroup>();
+            _targetGroup = GameObject.Find("Target Group").GetComponent<CinemachineTargetGroup>();
         }
-        var target = scene_info.getNearestSpawnPoint(m_targetGroup.Transform);
+        var target = _sceneInfo.GetNearestSpawnPoint(_targetGroup.Transform);
         Teleport(target.position, target.rotation);
     }
     
     private void OnTriggerEnter(Collider collider)
     {
-        if (collider.gameObject.tag == "Respawn")
-        {
+        var killVolume = collider.gameObject.GetComponent<KillVolume>();
+        if (killVolume == null)
+            return;
+        if (killVolume.HasTag(KillVolume.Tags.Player))
             RespawnPlayer();
-        }
     }
     
     private void Teleport(Vector3 position, Quaternion rotation)
@@ -99,8 +101,8 @@ public class PlayerManager : MonoBehaviour
     {
         //TODO: this will need changing when we refactor the interaction manager stuff. this is just a nice location to get all the information from the player for UI and the such.
         //keep the function, but just replace how it finds the score.
-        if (!m_interactionManager) m_interactionManager = gameObject.GetComponent<InteractionManager>();
-        return m_interactionManager.GetTotalRubbishDroppedOff();
+        if (!_interactionManager) _interactionManager = gameObject.GetComponent<InteractionManager>();
+        return _interactionManager.GetTotalRubbishDroppedOff();
     }
 }
 }

@@ -40755,7 +40755,7 @@ GameObject:
   - component: {fileID: 764087627}
   m_Layer: 0
   m_Name: SpawnPoint7
-  m_TagString: SpawnPoint
+  m_TagString: Respawn
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -45088,6 +45088,7 @@ MonoBehaviour:
   - {fileID: 1374682301}
   - {fileID: 1741131034}
   - {fileID: 1260932804}
+  _respawns: []
 --- !u!1 &837592851
 GameObject:
   m_ObjectHideFlags: 0
@@ -56004,7 +56005,7 @@ GameObject:
   - component: {fileID: 1077371641}
   m_Layer: 0
   m_Name: SpawnPoint6
-  m_TagString: SpawnPoint
+  m_TagString: Respawn
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -63237,7 +63238,7 @@ GameObject:
   - component: {fileID: 1212566064}
   m_Layer: 0
   m_Name: SpawnPoint5
-  m_TagString: SpawnPoint
+  m_TagString: Respawn
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -65989,7 +65990,7 @@ GameObject:
   - component: {fileID: 1260932805}
   m_Layer: 0
   m_Name: SpawnPoint4
-  m_TagString: SpawnPoint
+  m_TagString: Respawn
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -69336,7 +69337,7 @@ GameObject:
   - component: {fileID: 1318796083}
   m_Layer: 0
   m_Name: SpawnPoint8
-  m_TagString: SpawnPoint
+  m_TagString: Respawn
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -71582,7 +71583,7 @@ GameObject:
   - component: {fileID: 1355496068}
   m_Layer: 0
   m_Name: SpawnPoint1
-  m_TagString: SpawnPoint
+  m_TagString: Respawn
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -73581,7 +73582,7 @@ GameObject:
   - component: {fileID: 1374682302}
   m_Layer: 0
   m_Name: SpawnPoint3
-  m_TagString: SpawnPoint
+  m_TagString: Respawn
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -92607,7 +92608,7 @@ GameObject:
   - component: {fileID: 1741131035}
   m_Layer: 0
   m_Name: SpawnPoint2
-  m_TagString: SpawnPoint
+  m_TagString: Respawn
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
