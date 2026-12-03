@@ -35,7 +35,7 @@ namespace Interaction
             var killVolume = collider.gameObject.GetComponent<KillVolume>();
             if (killVolume == null)
                 return;
-            if (killVolume.HasTag(KillVolume.Tags.Rubbish))
+            if (killVolume.WillKill(KillVolume.Tags.KillRubbish))
                 Destroy(this);
         }
     } 

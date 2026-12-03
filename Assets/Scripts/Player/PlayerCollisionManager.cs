@@ -72,8 +72,15 @@ public class PlayerCollisionManager : MonoBehaviour
         
         _lastHitTime = Time.time;
         
-        List<GameObject> dropped = interactionManager.RemoveFromInventory(removalAmount);
+        ThrowItems(removalAmount);
+
+    }
+
+    public void ThrowItems(int itemCount)
+    {
+        var dropped = interactionManager.RemoveFromInventory(itemCount);
         
-        if (dropped.Count > 0) dropSpawner.EjectObjects(dropped);
+        if (dropped.Count > 0) 
+            dropSpawner.EjectObjects(dropped);
     }
 }

@@ -12,8 +12,9 @@ public class PlayerManager : MonoBehaviour
     public int  playerCount;
     public Color playerColor;
     private SceneInfo _sceneInfo;
-    private CinemachineTargetGroup  _targetGroup;
-    private InteractionManager _interactionManager;
+    private CinemachineTargetGroup  _targetGroup = null;
+    private InteractionManager _interactionManager = null;
+    private PlayerCollisionManager _playerCollisionManager = null;
     
     public void SpawnPlayer()
     {
@@ -43,8 +44,18 @@ public class PlayerManager : MonoBehaviour
         var killVolume = collider.gameObject.GetComponent<KillVolume>();
         if (killVolume == null)
             return;
-        if (killVolume.HasTag(KillVolume.Tags.Player))
+        if (killVolume.WillKill(KillVolume.Tags.KillPlayer))
+        {
+            if (!_playerCollisionManager) 
+                _playerCollisionManager= gameObject.GetComponent<PlayerCollisionManager>();
+            
+            // throw it all (if the kill volume says so)!
+            if (killVolume.WillMakePlayerDropItems())
+                _playerCollisionManager.ThrowItems(GetPlayerCarrying());
             RespawnPlayer();
+            
+        }
+            
     }
     
     private void Teleport(Vector3 position, Quaternion rotation)
@@ -103,6 +114,14 @@ public class PlayerManager : MonoBehaviour
         //keep the function, but just replace how it finds the score.
         if (!_interactionManager) _interactionManager = gameObject.GetComponent<InteractionManager>();
         return _interactionManager.GetTotalRubbishDroppedOff();
+    }
+
+    public int GetPlayerCarrying()
+    {
+        //TODO: this will need changing when we refactor the interaction manager stuff. this is just a nice location to get all the information from the player for UI and the such.
+        //keep the function, but just replace how it finds the score.
+        if (!_interactionManager) _interactionManager = gameObject.GetComponent<InteractionManager>();
+        return _interactionManager.GetRubbishCount();
     }
 }
 }
