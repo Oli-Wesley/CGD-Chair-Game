@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
 public class SceneInfo : MonoBehaviour
 {
@@ -11,8 +12,7 @@ public class SceneInfo : MonoBehaviour
     [SerializeField] public Transform[] spawnPoints;
     
     // [SerializeField] public SUPPORTEDGAMEMODES supportedModes;
-    
-    [SerializeField] private GameObject[] _respawns;
+    private GameObject[] _respawns;
     private PlayerSpawner _spawner;
     
     
@@ -27,6 +27,7 @@ public class SceneInfo : MonoBehaviour
         else
         {
             SceneManager.LoadScene("Scenes/MainScene");
+            
         }
     }
 
