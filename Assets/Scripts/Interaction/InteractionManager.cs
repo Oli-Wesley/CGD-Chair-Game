@@ -178,7 +178,15 @@ namespace Interaction
             return count;
         }
 
-
+        /// <summary>
+        /// Returns the maximum amount of rubbish the player can pick up
+        /// </summary>
+        /// <returns>int</returns>
+        public int GetMaxInventory()
+        {
+            return maxRubbishCount;
+        }
+        
         // Note: If this is needed per RubbishType let me know and I can add it - Harry
         /// <summary>
         /// Returns the total amount of rubbish that this player picked up, in this game
