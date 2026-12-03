@@ -27,6 +27,7 @@ public class KillVolume : MonoBehaviour
         _collider.center = transform.position;
     }
     
+    //TODO: figure out how to stop this drawing over the entire scene.
     private void OnDrawGizmosSelected()
     {
 #if UNITY_EDITOR 
