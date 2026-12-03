@@ -33,10 +33,11 @@ namespace Interaction
         private void OnTriggerEnter(Collider collider)
         {
             var killVolume = collider.gameObject.GetComponent<KillVolume>();
+            
             if (killVolume == null)
                 return;
             if (killVolume.WillKill(KillVolume.Tags.KillRubbish))
-                Destroy(this);
+                GameObject.Destroy(this.gameObject);
         }
     } 
 }
