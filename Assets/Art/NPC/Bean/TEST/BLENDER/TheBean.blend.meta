@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: ac0a4917c81e6304fbb9608a0669454a
+guid: 92334e7448d4d2e41bc63edeb471324e
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
@@ -8,7 +8,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Legs
-    second: {fileID: 2100000, guid: f0ba16e9240cfb747977a574de2dbbfe, type: 2}
+    second: {fileID: 2100000, guid: c492e738c31043a4db426edcc1759016, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -23,17 +23,17 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: hands
-    second: {fileID: 2100000, guid: 81f29ee36c8fa15438a631abf15d0723, type: 2}
+    second: {fileID: 2100000, guid: 4817a885a2e81de42b21400f86916b0f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: sad_face
-    second: {fileID: 2100000, guid: 6e8f9dc5b6d98ff46a4e129ad6c76edf, type: 2}
+    second: {fileID: 2100000, guid: cdc2bfc29928ed84fa89b603f8c4f687, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: shoes
-    second: {fileID: 2100000, guid: 08a9bd87246414848aa3b4a4c9e0dbbc, type: 2}
+    second: {fileID: 2100000, guid: 5191a998a8b5c00458b69f5832d784a8, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -52,7 +52,7 @@ ModelImporter:
     animationRetargetingWarnings: 
     animationDoRetargetingWarnings: 0
     importAnimatedCustomProperties: 0
-    importConstraints: 0
+    importConstraints: 1
     animationCompression: 1
     animationRotationError: 0.5
     animationPositionError: 0.5

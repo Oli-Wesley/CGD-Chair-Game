@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Timed60
   m_EditorClassIdentifier: Assembly-CSharp::TimedPlay
   description: 
-  timeLimitSeconds: 60
+  timeLimitSeconds: 240

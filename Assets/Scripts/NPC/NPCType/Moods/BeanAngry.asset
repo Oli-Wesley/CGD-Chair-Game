@@ -16,6 +16,6 @@ MonoBehaviour:
   _priority: 90
   _duration: 10
   _speedMultiplier: 1.5
-  _moodMaterial: {fileID: 2100000, guid: c7cfa871d35d3c94ea9b7d87020cef0f, type: 2}
+  _moodMaterial: {fileID: 2100000, guid: e9da4122771c2f7438ae3644672f3a6a, type: 2}
   _linkedObjective: {fileID: 0}
   _additionalAllowedAreas: 0
