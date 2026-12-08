@@ -4,6 +4,8 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 
+//TODO: Move the decision of the win conditions into the scene loader, this will only store and manage the current state.
+// This is super jank, the whole scene loader and switcher is jank, I would like to re-write like all of it... - oli
 public class GameModeManager : MonoBehaviour
 {
     [Header("Win Conditions")]
@@ -28,13 +30,18 @@ public class GameModeManager : MonoBehaviour
         InitializeGameMode();
     }
 
+    public void setActiveConditions(List<WinCondition> condition)
+    {
+        winConditionsList = condition;
+    }
+
     // RESET OBJECTIVES AND RESTART
     public void ResetGameMode()
     {
         // DESTROY OLD RUNTIME CLONES
         foreach (var condition in _activeConditions.Where(condition => condition))
         {
-            Destroy(condition);
+            DestroyImmediate(condition, false);
         }
         _activeConditions.Clear();
 
