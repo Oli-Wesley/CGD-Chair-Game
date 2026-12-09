@@ -15,26 +15,26 @@ namespace Player
         [SerializeField] private CinemachineTargetGroup targetGroup;
         [SerializeField] public Color[] Colors;
 
-        [Header("CINEMACHINE SETTINGS")]
-        [SerializeField] private float playerWeight = 1f;
+        [Header("CINEMACHINE SETTINGS")] [SerializeField]
+        private float playerWeight = 1f;
+
         [SerializeField] private float playerRadius = 1f;
 
         [Header("PLAYER LIMITS")]
         // num of max players
-        [SerializeField] private int maxPlayers = 4;
-        
-        [Header("UI")]
-        [SerializeField] private bool willDisablePlayButton = true;
+        [SerializeField]
+        private int maxPlayers = 4;
+
+        [Header("UI")] [SerializeField] private bool willDisablePlayButton = true;
         [SerializeField] private UnityEngine.UI.Button playButton;
         [SerializeField] private PlayerStatusUI playerStatusUI;
 
-        
-        [Header("Other")]
-        [SerializeField] private CrownController _winnerCrownPrefab = null;
+
+        [Header("Other")] [SerializeField] private CrownController _winnerCrownPrefab = null;
 
         private CrownController _crownController = null;
-        
-        private readonly List<PlayerManager> _players  = new List<PlayerManager>();
+
+        private readonly List<PlayerManager> _players = new List<PlayerManager>();
         private int _mplayerCount = 0;
 
         //TODO: handle on player leave, currently if a controller disconnects everything breaks.
@@ -49,13 +49,13 @@ namespace Player
                 Destroy(playerInput.gameObject);
                 return;
             }
-            
+
             // configure player color and ID
             var playerManager = playerInput.transform.GetComponent<PlayerManager>();
             playerManager.PlayerColor = Colors[_mplayerCount];
-            playerManager.playerCount = _mplayerCount;
+            playerManager.PlayerCount = _mplayerCount;
             _players.Add(playerManager);
-            
+
             // add the player to the CINEMACHINE TARGET GROUP
             if (targetGroup != null)
             {
@@ -72,23 +72,22 @@ namespace Player
             if (playerStatusUI != null)
             {
                 playerStatusUI.UpdatePlayerStatusUI(_mplayerCount);
-            }  
-            
+            }
+
             _mplayerCount++;
             playerManager.SetPlayerActive(false);
-            print("Player joined" + _mplayerCount);
-            
+
             //TODO: manage this on the button itself (or some UI manager), once again alpha jank. 
             if (_mplayerCount == maxPlayers || !willDisablePlayButton)
             {
                 playButton.interactable = true;
             }
+
             return;
         }
 
         public void SpawnAllPlayers()
         {
-            // TODO: move to the central manger at some point, aswell as managing it. here for now as this is handy. 
             if (!_crownController)
                 _crownController = Instantiate(_winnerCrownPrefab);
             print("Spawning all players (" + _players.Count + ")");
@@ -99,7 +98,7 @@ namespace Player
 
             //TODO: Move this to just sent a signal to the rubbish pool, jank fix for alpha 
             var rubbish = GameObject.Find("@ RubbishParent").transform;
-            int count = 0;
+            var count = 0;
             while (rubbish.childCount != 0)
             {
                 Destroy(rubbish.GetChild(count++).gameObject);

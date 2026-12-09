@@ -5056,6 +5056,7 @@ GameObject:
   - component: {fileID: 1386320276847780536}
   - component: {fileID: 1436683990262000959}
   - component: {fileID: 6525037166751315302}
+  - component: {fileID: 1045523525298471723}
   - component: {fileID: 298539508995961540}
   - component: {fileID: 7901567177880331499}
   m_Layer: 6
@@ -5156,8 +5157,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01557aa69e846a34f9ba8c45ee6f2c28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  playerCount: 0
-  playerColor: {r: 0, g: 0, b: 0, a: 0}
+  respawnInvulnerableTime: 1.6
+  respawnPulseSpeed: 0.2
+  respawnDontCollideLayerMask:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!114 &1386320276847780536
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5221,6 +5225,20 @@ MonoBehaviour:
   m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
+--- !u!114 &1045523525298471723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7912930263789273644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aff552fbbd9995f408f72da23c32a6fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerColourHelper
+  _chairColor: {fileID: 5630119654187405424}
+  _beanColor: {fileID: 7707087162940356105}
 --- !u!54 &298539508995961540
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -15036,6 +15054,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 592669217010285999, guid: 3c2f3d279138b0f45859856505e18863, type: 3}
   m_PrefabInstance: {fileID: 3385130325139465955}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5630119654187405424 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6978422071535482515, guid: 3c2f3d279138b0f45859856505e18863, type: 3}
+  m_PrefabInstance: {fileID: 3385130325139465955}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30d14bbe8007e0c48b8f284978765755, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChairColor
 --- !u!4 &6853861326147641904 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8207714149594449107, guid: 3c2f3d279138b0f45859856505e18863, type: 3}
@@ -15175,6 +15204,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2713569106703239576, guid: cc214912d5514bb45bbabbee812aa3df, type: 3}
   m_PrefabInstance: {fileID: 4522062718962109736}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7707087162940356105 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6067627316942371617, guid: cc214912d5514bb45bbabbee812aa3df, type: 3}
+  m_PrefabInstance: {fileID: 4522062718962109736}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2483cfca5f3a444094834b1241f9cbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeanColor
 --- !u!1001 &8270931601819566923
 PrefabInstance:
   m_ObjectHideFlags: 0

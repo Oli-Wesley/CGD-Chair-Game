@@ -45,7 +45,7 @@ namespace Interaction
                     return;
                 }
                 
-                OnDropOffPointEntered?.Invoke(this, playerManager.playerCount);
+                OnDropOffPointEntered?.Invoke(this, playerManager.PlayerCount);
             }
         }
 
@@ -60,7 +60,7 @@ namespace Interaction
                     return;
                 }
                 
-                OnDropOffPointExited?.Invoke(this, playerManager.playerCount);
+                OnDropOffPointExited?.Invoke(this, playerManager.PlayerCount);
             }
         }
 

@@ -2,7 +2,7 @@ using DELTation.ToonRP.Extensions.BuiltIn;
 using Player;
 using UnityEngine;
 
-public class ChairColor : MonoBehaviour
+public class ChairColorCustomiser : MonoBehaviour
 {
     [Header("Chair Seat Component")] [SerializeField]
     private MeshRenderer chairSeat;
@@ -19,19 +19,7 @@ public class ChairColor : MonoBehaviour
     // shader  IDs for Toon RP - SWITCH FROM URP
     private static readonly int MainColorProperty = Shader.PropertyToID("_MainColor");
     private MaterialPropertyBlock mpb;
-
-    private void Awake()
-    {
-        PlayerManager playerManager = GetComponentInParent<PlayerManager>();
-        if (playerManager != null)
-        {
-            targetSeatColor = playerManager.PlayerColor;
-            targetBackColor = playerManager.PlayerColor;
-        }
-
-        SetMainColors(targetBackColor, targetSeatColor);
-    }
-
+    
     private void OnValidate()
     {
         // Editor preview only: per-renderer, never touches the .mat asset
