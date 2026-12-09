@@ -27,7 +27,7 @@ public class BeanColor : MonoBehaviour
         PlayerManager playerManager = GetComponentInParent<PlayerManager>();
         if (playerManager != null)
         {
-            targetColor = playerManager.playerColor;
+            targetColor = playerManager.PlayerColor;
         }
         else
         {

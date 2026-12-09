@@ -41,8 +41,9 @@ public class PlayerCollisionManager : MonoBehaviour
 
     private void Start()
     {
-        _slowColPool = new ParticlePool(slowCollisionParticlesPrefab, poolSize);
-        _dashColPool = new ParticlePool(dashCollisionParticlesPrefab, poolSize);
+        var poolTransform = GameObject.Find("@ ParticlePool");
+        _slowColPool = new ParticlePool(slowCollisionParticlesPrefab, poolSize, poolTransform);
+        _dashColPool = new ParticlePool(dashCollisionParticlesPrefab, poolSize, poolTransform);
     }
     
     private void OnDestroy()
