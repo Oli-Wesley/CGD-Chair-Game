@@ -2299,6 +2299,11 @@ MonoBehaviour:
     sceneName: OliSkyScraper
     winConditions:
     - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
+  - prettySceneName: Race Track
+    sceneAsset: {fileID: 102900000, guid: d17d7507150129b48adce5985d06f694, type: 3}
+    sceneName: DanielRaceTrack
+    winConditions:
+    - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
 --- !u!4 &2092007716
 Transform:
   m_ObjectHideFlags: 0
