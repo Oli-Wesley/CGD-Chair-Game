@@ -25,8 +25,8 @@ public class ChairColor : MonoBehaviour
         PlayerManager playerManager = GetComponentInParent<PlayerManager>();
         if (playerManager != null)
         {
-            targetSeatColor = playerManager.playerColor;
-            targetBackColor = playerManager.playerColor;
+            targetSeatColor = playerManager.PlayerColor;
+            targetBackColor = playerManager.PlayerColor;
         }
 
         SetMainColors(targetBackColor, targetSeatColor);

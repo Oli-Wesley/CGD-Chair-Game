@@ -1,20 +1,58 @@
+using System;
 using Interaction;
 using Unity.Cinemachine;
-using Unity.VisualScripting;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
 namespace Player{
 public class PlayerManager : MonoBehaviour
 {
     public int  playerCount;
-    public Color playerColor;
+
+    private Color _playerColor; 
+    public Color PlayerColor   
+    {
+        get { return _playerColor; }  
+        set
+        {
+            _playerColor = value;
+            #if  UNITY_EDITOR 
+                EditorApplication.RepaintHierarchyWindow();
+            #endif
+        }  
+    }
     private SceneInfo _sceneInfo;
     private CinemachineTargetGroup  _targetGroup = null;
     private InteractionManager _interactionManager = null;
     private PlayerCollisionManager _playerCollisionManager = null;
+
+    private void Start()
+    {
+        transform.name = $"Player: ({playerCount})";
+    }
+
+    // Colors this object's row in the Hierarchy window, runs when EditorApplication.RepaintHierarchyWindow(); happens
+    // only happens if in editor
+    #if UNITY_EDITOR
+        [InitializeOnLoadMethod]
+        private static void HookHierarchy()
+        {
+            EditorApplication.hierarchyWindowItemOnGUI += (id, rect) =>
+            {
+                var gameObject = EditorUtility.EntityIdToObject(id) as GameObject;
+                if (gameObject == null || !gameObject.TryGetComponent(out PlayerManager playerManager)) return;
+
+                EditorGUI.DrawRect(rect, playerManager.PlayerColor);
+                EditorGUI.LabelField(rect, gameObject.name, new GUIStyle(EditorStyles.label)
+                {
+                    normal = { textColor = Color.black },
+                    fontStyle = FontStyle.Bold
+                });
+            };
+        }
+    #endif
     
     public void SpawnPlayer()
     {
@@ -27,7 +65,6 @@ public class PlayerManager : MonoBehaviour
         gameObject.GetComponent<PlayerController>().reset();
         
         print("Spawned player (" + playerCount + ")");
-
     }
     public void RespawnPlayer()
     {
