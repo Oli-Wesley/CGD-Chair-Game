@@ -1,0 +1,8 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI_Toolkit/MainMenuStyle.uss?fileID=7433441132597879392&amp;guid=8340c04307bea2f4fbd4b052b16ee215&amp;type=3#MainMenuStyle"/>
+    <ui:VisualElement name="Container" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Sprites/UI/GameImage.png?fileID=21300000&amp;guid=ce3ac2c165115ab4cb754bf2ebaa74c0&amp;type=3#GameImage&quot;);">
+        <ui:Label text="Chairbourne" name="Header" focusable="false" class="header"/>
+        <ui:Button text="Start" class="button" style="margin-top: 7%;"/>
+        <ui:Button text="Settings" class="button"/>
+    </ui:VisualElement>
+</ui:UXML>
