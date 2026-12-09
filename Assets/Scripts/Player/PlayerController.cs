@@ -300,8 +300,11 @@ public class PlayerController : MonoBehaviour
     
     private void UpdateGroundState()
     {
-        if (!Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, 
+        if (!Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit,
                 groundCheckDistance * 2f, groundMask, QueryTriggerInteraction.Ignore))
+        {
+            return;
+        }
 
         _grounded = hit.distance <= groundCheckDistance;
 
@@ -330,6 +333,10 @@ public class PlayerController : MonoBehaviour
     // Drifting
     private void UpdateDriftParticles()
     {
+        if (!_grounded)
+        {
+            return;
+        }
         _movingDirection = Vector3.ProjectOnPlane(_rb.linearVelocity, _smoothedUp);
 
         float driftAngle = Vector3.Angle(_movingDirection, _facingDirection);
