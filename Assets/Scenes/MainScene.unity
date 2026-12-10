@@ -423,6 +423,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3068706259923123338, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
+      propertyPath: m_IgnoreReversedGraphics
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3285723294666215892, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 790.5
@@ -880,7 +884,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 465881106}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3a611f0a9f8fe479e97af7c982b90fe7, type: 3}
   m_Name: 
@@ -1263,7 +1267,7 @@ AudioSource:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 737037212}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
@@ -2290,15 +2294,15 @@ MonoBehaviour:
     winConditions:
     - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
   - prettySceneName: Playground Test
-    sceneAsset: {fileID: 0}
-    sceneName: 
+    sceneAsset: {fileID: 102900000, guid: 842dda5daf33abd48800d9a43e43a032, type: 3}
+    sceneName: PlaygroundLevel
     winConditions:
-    - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
+    - {fileID: 11400000, guid: fb2240b8a8ccc4cf492a5281911540c8, type: 2}
   - prettySceneName: Sky Scraper
     sceneAsset: {fileID: 102900000, guid: d716617a8a8c9cf4e8296d901eefbcb3, type: 3}
     sceneName: OliSkyScraper
     winConditions:
-    - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
+    - {fileID: 11400000, guid: fb2240b8a8ccc4cf492a5281911540c8, type: 2}
 --- !u!4 &2092007716
 Transform:
   m_ObjectHideFlags: 0
