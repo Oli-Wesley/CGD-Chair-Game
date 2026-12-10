@@ -29,6 +29,8 @@ public class PlayerCollisionManager : MonoBehaviour
     private ParticlePool _dashColPool;
     
     private float _lastHitTime = -999f;
+    
+    private PlayerManager playerManager;
 
     private void Awake()
     {
@@ -37,6 +39,7 @@ public class PlayerCollisionManager : MonoBehaviour
 
         if (!interactionManager) Debug.LogError($"[PlayerCollisionManager ({name})] No InteractionManager found");
         if (!dropSpawner) Debug.LogError($"[PlayerCollisionManager ({name})] No IInteractableSpawner found");
+        if (!playerManager) playerManager = GetComponent<PlayerManager>();
     }
 
     private void Start()
@@ -75,6 +78,21 @@ public class PlayerCollisionManager : MonoBehaviour
         
         ThrowItems(removalAmount);
 
+    }
+    
+    // Collider kill volume
+    private void OnTriggerEnter(Collider collider)
+    {
+        var killVolume = collider.gameObject.GetComponent<KillVolume>();
+        // If other Trigger is Kill volume
+        if (killVolume){
+            if (!killVolume.WillKill(KillVolume.Tags.KillPlayer)) return;
+            // throw it all (if the kill volume says so)!
+            if (killVolume.WillMakePlayerDropItems())
+                ThrowItems(playerManager.GetPlayerCarrying());
+            // respawn player with invulnerability. 
+            playerManager.RespawnPlayer(true);
+        }
     }
 
     public void ThrowItems(int itemCount)

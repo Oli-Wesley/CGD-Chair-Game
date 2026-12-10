@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 494740830110420861}
   m_Layer: 6
   m_Name: InventoryDisplay
-  m_TagString: Untagged
+  m_TagString: WorldUI
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -5158,10 +5158,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   respawnInvulnerableTime: 1.6
-  respawnPulseSpeed: 0.2
+  respawnPulseSpeed: 10
   respawnDontCollideLayerMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 1344
+  bodyCollider: {fileID: 7901567177880331499}
 --- !u!114 &1386320276847780536
 MonoBehaviour:
   m_ObjectHideFlags: 0

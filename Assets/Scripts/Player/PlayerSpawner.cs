@@ -52,7 +52,12 @@ namespace Player
 
             // configure player color and ID
             var playerManager = playerInput.transform.GetComponent<PlayerManager>();
-            playerManager.PlayerColor = Colors[_mplayerCount];
+            var colourHelper = playerInput.transform.GetComponent<PlayerColourHelper>();
+            //TODO: in future allow player to customise these.
+            colourHelper.BackColor = Colors[_mplayerCount];
+            colourHelper.SeatColor = Colors[_mplayerCount];
+            colourHelper.BeanColor = Colors[_mplayerCount];
+            
             playerManager.PlayerCount = _mplayerCount;
             _players.Add(playerManager);
 
