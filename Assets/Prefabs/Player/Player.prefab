@@ -5049,6 +5049,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7929707648328275021}
+  - component: {fileID: 6131889745712514191}
   - component: {fileID: 6476799376833506541}
   - component: {fileID: 4189354310768717887}
   - component: {fileID: 4034642311794924737}
@@ -5080,6 +5081,20 @@ Transform:
   - {fileID: 1085705360260728098}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6131889745712514191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7912930263789273644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e59f14dde8c6344d693617aee61a5f40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
+  capacityMode: 0
+  capacity: 50
 --- !u!114 &6476799376833506541
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5145,7 +5160,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01557aa69e846a34f9ba8c45ee6f2c28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  m_playerCount: 0
+  playerCount: 0
   playerColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &1386320276847780536
 MonoBehaviour:

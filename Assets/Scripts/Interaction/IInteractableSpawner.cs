@@ -231,7 +231,7 @@ namespace Interaction
 
             if (maxAllowedToSpawn != -1) 
                 numberToSpawn = Mathf.Min(numberToSpawn, maxAllowedToSpawn);
-            
+
 
             for (int i = 0; i < numberToSpawn; i++)
             {
@@ -251,9 +251,11 @@ namespace Interaction
                         if (rb != null)
                             rb.AddForce(direction * spawnForce, ForceMode.Impulse);
                     }
-                SpawnSingleRubbish(typeToSpawn);
+
+                    SpawnSingleRubbish(typeToSpawn);
+                }
             }
-            
+
             // Set the delay for the next burst
             float nextDelay = Random.Range(minSpawnFrequency, maxSpawnFrequency);
             _nextSpawnTime = nextDelay;
