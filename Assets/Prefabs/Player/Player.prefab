@@ -5161,7 +5161,7 @@ MonoBehaviour:
   respawnPulseSpeed: 10
   respawnDontCollideLayerMask:
     serializedVersion: 2
-    m_Bits: 1344
+    m_Bits: 2368
   bodyCollider: {fileID: 7901567177880331499}
 --- !u!114 &1386320276847780536
 MonoBehaviour:
