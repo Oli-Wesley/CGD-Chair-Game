@@ -787,6 +787,7 @@ GameObject:
   m_Component:
   - component: {fileID: 354541065}
   - component: {fileID: 354541066}
+  - component: {fileID: 354541067}
   m_Layer: 5
   m_Name: MainMenu
   m_TagString: Untagged
@@ -832,6 +833,18 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
+--- !u!114 &354541067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354541064}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67304f636d9fb724dabf485705d150c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MainMenuEvents
 --- !u!224 &406737115 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5289137698904100456, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}

@@ -1,0 +1,41 @@
+:root {
+}
+
+.header {
+    font-size: 100px;
+    color: rgb(0, 0, 0);
+    align-self: flex-start;
+    margin-top: 5%;
+    -unity-font-style: bold;
+    margin-left: 9%;
+}
+
+.button {
+    width: 22%;
+    height: 12%;
+    font-size: 50px;
+    border-top-left-radius: 40px;
+    border-top-right-radius: 40px;
+    border-bottom-right-radius: 40px;
+    border-bottom-left-radius: 40px;
+    align-self: flex-start;
+    background-image: url("project://database/Assets/External_Models/Meshes/Picnic%20Pack%20Assets/Textures/cookie.psd?fileID=2800000&guid=4ea439f754170de4ea85c5cfa41ef4c5&type=3#cookie");
+    margin-top: 2%;
+    -unity-text-align: middle-center;
+    align-items: stretch;
+    margin-right: 0%;
+    justify-content: flex-start;
+    margin-left: 14%;
+}
+
+.button:focus {
+    border-top-width: 6px;
+    border-right-width: 6px;
+    border-bottom-width: 6px;
+    border-left-width: 6px;
+    border-left-color: rgb(217, 229, 12);
+    border-right-color: rgb(217, 229, 12);
+    border-top-color: rgb(217, 229, 12);
+    border-bottom-color: rgb(217, 229, 12);
+    scale: 1.1 1.1;
+}
