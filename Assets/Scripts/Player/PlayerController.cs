@@ -1,9 +1,19 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Player
 {
+
+
+public enum PushType
+{
+    Original,
+    Acceleration,
+    Adjustable
+};
+
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")] // headers for easier navigation
@@ -29,12 +39,44 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float normalSmoothing = 30f;
     [SerializeField] LayerMask groundMask;
     
-    [Header("Push")] 
+    [Header("Push/Dash")] 
+    // push mode choice
+    [SerializeField] private PushType pushType = PushType.Original;
+    
+    [Header("Original mode")]
+    [Range(20f, 100f)]
+    [Tooltip("40f was used for Alpha")]
     [SerializeField] private float pushAmount = 40f;
+    [Range(0.2f, 1.5f)]
     [SerializeField] private float pushCooldown = 1f;
-    [SerializeField] private Color cooldownColor = Color.red;
+    
+    [Header("Acceleration mode")]
+    [SerializeField] private float acceleratePushAmount = 10f;
+    [Tooltip("Acceleration mode: size of the boost meter")]
+    [SerializeField] private float pushMeterMax = 100f;
+    [Tooltip("Acceleration mode: meter lost per second while holding push")]
+    [SerializeField] private float pushMeterDrainRate = 40f;
+    [Tooltip("Acceleration mode: meter regained per second while NOT holding push")]
+    [SerializeField] private float pushMeterRegenRate = 15f;
+    
+    [Header("Adjustable mode")]
+    [Tooltip("Adjustable mode: boost you get from a quick tap / button spam")]
+    [Range(2f, 40f)]
+    [SerializeField] private float minPushAmount = 10f;
+    [Range(200f, 500f)]
+    [SerializeField] private float maxPushAmount = 300f;
+    [Range(0f, 1f)]
+    [Tooltip("Adjustable mode: Here to avoid spamming min boost, on 0f would be too strong")]
+    [SerializeField] private float adjustablePushCooldown = 0.6f;
+    [Tooltip("Adjustable mode: seconds of holding needed to reach the max boost")]
+    [SerializeField] private float maxChargeTime = 1.2f;
+    [Tooltip("Adjustable mode: particles emitted on a minimum-charge push")]
+    [SerializeField] private int minBurstCount = 5;
+    [Tooltip("Adjustable mode: particles emitted on a full-charge push")]
+    [SerializeField] private int maxBurstCount = 40;
 
-    [Header("Other")] [SerializeField] private float respawnHoldTime = 0.75f;
+    [Header("Other")]
+    [SerializeField] private float respawnHoldTime = 0.75f;
 
     // References set up in Awake()
     private GameObject _characterModel;
@@ -46,6 +88,7 @@ public class PlayerController : MonoBehaviour
     private InputAction _respawnAction;
     private ParticleSystem _driftParticles;
     private ParticleSystem _dashParticles;
+    private ParticleSystem _boostParticles;
     private Material _modelMaterial;
     private Color _normalColor;
     
@@ -62,6 +105,15 @@ public class PlayerController : MonoBehaviour
 
     private bool PushOnCooldown => Time.time < _nextPushTime;
     
+    // for new dash mechanics
+    private float _pushMeter;
+    private bool _isCharging;
+    private float _chargeStartTime;
+
+    // for UI later? // TODO: include UI into the dash mechanic
+    public float PushMeter01 => _pushMeter / pushMeterMax;
+    public float PushCharge01 => _isCharging ? Mathf.Clamp01((Time.time - _chargeStartTime) / maxChargeTime) : 0f;
+    
     private void Awake()
     {
         _rb = GetComponent<Rigidbody>();
@@ -75,8 +127,10 @@ public class PlayerController : MonoBehaviour
         
         _driftParticles = _characterModel.transform.Find("DriftParticles").gameObject.GetComponent<ParticleSystem>();
         _dashParticles = _characterModel.transform.Find("DashParticles").gameObject.GetComponent<ParticleSystem>();
+        _boostParticles = _characterModel.transform.Find("BoostParticles").gameObject.GetComponent<ParticleSystem>();
         _driftParticles.Stop();
         _dashParticles.Stop();
+        _boostParticles.Stop();
         
         _moveAction = _playerInput.actions["Move"];
         _pushAction = _playerInput.actions["Push"];
@@ -92,6 +146,8 @@ public class PlayerController : MonoBehaviour
         }
 
         _rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+        _pushMeter = pushMeterMax; // so the meter starts at full
     }
 
     // Movement Logic
@@ -102,10 +158,6 @@ public class PlayerController : MonoBehaviour
         {
             return;
         }
-        // // thanks random online tutorial :D
-        // Vector3 flatFacing = Vector3.ProjectOnPlane(_movingDirection, Vector3.up).normalized;
-        // if (flatFacing.sqrMagnitude > 0.0001f)
-        //     _moveAmt = Quaternion.LookRotation(flatFacing, Vector3.up) * _moveAmt;
         
         if (!_grounded)
             return;
@@ -133,15 +185,27 @@ public class PlayerController : MonoBehaviour
             return;
         }
         UpdateGroundState();
-        
+
         // input check for _pushAction
-        if (_pushAction.WasPressedThisFrame())
+        switch (pushType)
         {
-            Push();
+            case PushType.Original:
+                if (_pushAction.WasPressedThisFrame())
+                {
+                    PushOriginal();
+                }
+                break;
+            case PushType.Acceleration:
+                PushAcceleration();
+                break;
+            case PushType.Adjustable:
+                PushAdjustable();
+                break;
         }
+        
+        
         UpdateFacing();
         UpdateDriftParticles();
-        UpdatePushTint();
         
         
         if (_respawnAction.IsPressed() && _respawnHoldTime!= -1)
@@ -158,17 +222,74 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private void Push()
+    private void PushOriginal()
     {
         if (!_grounded || PushOnCooldown)
             return;
-
+    
         _nextPushTime = Time.time + pushCooldown;
         _dashParticles.Play();
-
+    
         // Shove the way the chair is facing, along the ground.
         Vector3 pushDirection = Vector3.ProjectOnPlane(_facingDirection, _smoothedUp).normalized;
         _rb.AddForce(pushDirection * pushAmount, ForceMode.Impulse);
+    }
+    
+    private void PushAcceleration()
+    {
+        bool holding = _pushAction.IsPressed();
+        bool canBoost = holding && _grounded && _pushMeter > 0f;
+
+        if (canBoost)
+        {
+            _pushMeter = Mathf.Max(0f, _pushMeter - pushMeterDrainRate * Time.deltaTime);
+            _nextPushTime = Time.time + pushCooldown;
+
+            if (!_boostParticles.isPlaying) _boostParticles.Play();
+
+            Vector3 pushDirection = Vector3.ProjectOnPlane(_facingDirection, _smoothedUp).normalized;
+            _rb.AddForce(pushDirection * acceleratePushAmount, ForceMode.Acceleration);
+        }
+        else
+        {
+            // let existing particles fade out instead of vanishing instantly
+            if (_boostParticles.isPlaying)
+                _boostParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+
+            if (!holding)
+                _pushMeter = Mathf.Min(pushMeterMax, _pushMeter + pushMeterRegenRate * Time.deltaTime);
+        }
+    }
+    
+    private void PushAdjustable()
+    {
+        // Button down: start charging
+        if (_pushAction.WasPressedThisFrame() && _grounded)
+        {
+            _isCharging = true;
+            _chargeStartTime = Time.time;
+        }
+
+        // Button up: release the boost
+        if (_isCharging && _pushAction.WasReleasedThisFrame())
+        {
+            _isCharging = false;
+
+            if (!_grounded || PushOnCooldown)
+                return; // left the ground while charging, cancel
+            
+            _nextPushTime = Time.time + adjustablePushCooldown;
+
+            float heldTime = Time.time - _chargeStartTime;
+            float t = Mathf.Clamp01(heldTime / maxChargeTime);
+            float amount = Mathf.Lerp(minPushAmount, maxPushAmount, t);
+            
+            int count = Mathf.RoundToInt(Mathf.Lerp(minBurstCount, maxBurstCount, t));
+            _dashParticles.Emit(count);
+
+            Vector3 pushDirection = Vector3.ProjectOnPlane(_facingDirection, _smoothedUp).normalized;
+            _rb.AddForce(pushDirection * amount, ForceMode.Impulse);
+        }
     }
 
     private Vector3 ReadMoveInput()
@@ -179,8 +300,11 @@ public class PlayerController : MonoBehaviour
     
     private void UpdateGroundState()
     {
-        if (!Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, 
+        if (!Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit,
                 groundCheckDistance * 2f, groundMask, QueryTriggerInteraction.Ignore))
+        {
+            return;
+        }
 
         _grounded = hit.distance <= groundCheckDistance;
 
@@ -189,14 +313,8 @@ public class PlayerController : MonoBehaviour
         _smoothedUp = Vector3.Slerp(_smoothedUp, normal, normalSmoothing * Time.deltaTime);
     }
     
-    private void UpdatePushTint()
-    {
-        if (_modelMaterial != null)
-            _modelMaterial.color = PushOnCooldown ? cooldownColor : _normalColor;
-    }
 
     // Facing & model
-
     private void UpdateFacing()
     {
         // Only turn towards the stick when it's past the deadzone, otherwise keep the last facing.
@@ -215,6 +333,10 @@ public class PlayerController : MonoBehaviour
     // Drifting
     private void UpdateDriftParticles()
     {
+        if (!_grounded)
+        {
+            return;
+        }
         _movingDirection = Vector3.ProjectOnPlane(_rb.linearVelocity, _smoothedUp);
 
         float driftAngle = Vector3.Angle(_movingDirection, _facingDirection);
@@ -230,16 +352,17 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    public bool isDashing()
+    public bool isDashing() //TODO: change to PascalCase
     {
         return PushOnCooldown;
     }
 
-    public void reset()
+    public void reset()  // TODO: change to PascalCase
     {
         _nextPushTime = Time.time + pushCooldown;
         _driftParticles.Stop();
         _dashParticles.Stop();
+        _boostParticles.Stop();
         _rb.angularVelocity = Vector3.zero;
         _rb.linearVelocity = Vector3.zero;
     }
