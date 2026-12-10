@@ -149,7 +149,6 @@ public class PlayerManager : MonoBehaviour
         {
             yield return new WaitForFixedUpdate();;
             _respawnTimer += Time.fixedDeltaTime;
-            Debug.Log($"Respawn timer {_respawnTimer}");
         }
 
         // stop pulsing, re-enable colliders
