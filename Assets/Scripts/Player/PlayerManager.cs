@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Interaction;
 using Unity.Cinemachine;
@@ -12,35 +13,24 @@ public class PlayerManager : MonoBehaviour
 {
     [Header("RespawnSettings")]
     [SerializeField] private float respawnInvulnerableTime = 1.6f;
-    [SerializeField] private float respawnPulseSpeed = 0.2f;
+    [SerializeField] private float respawnPulseSpeed = 1f;
     [SerializeField] private LayerMask respawnDontCollideLayerMask;
+    [SerializeField] private SphereCollider bodyCollider;
     private bool _isRespawning;
-    private float _respawnTime;
+    private float _respawnTimer;
 
     public int PlayerCount { get; set; }
-
-    private Color _playerColor; 
-    public Color PlayerColor   
-    {
-        get { return _playerColor; }  
-        set
-        {
-            _playerColor = value;
-            #if  UNITY_EDITOR 
-                EditorApplication.RepaintHierarchyWindow();
-            #endif
-        }  
-    }
-    
     private SceneInfo _sceneInfo;
     private CinemachineTargetGroup  _targetGroup = null;
     private InteractionManager _interactionManager = null;
-    private PlayerCollisionManager _playerCollisionManager = null;
-    // used to color the chair!
     private PlayerColourHelper _playerColourHelper = null;
-    
     private List<Collider> _playerColliders = new List<Collider>();
+    private readonly Collider[] _hits = new Collider[8];
     
+    private Coroutine _respawnRoutine;
+    
+    private readonly Collider[] _overlapResults = new Collider[16];
+   
     private void Start()
     {
         transform.name = $"Player: ({PlayerCount})";
@@ -48,10 +38,6 @@ public class PlayerManager : MonoBehaviour
         
         // get all colliders
         GetComponentsInChildren(true, _playerColliders);
-
-        _playerColourHelper.BackColor = _playerColor;
-        _playerColourHelper.SeatColor = _playerColor;
-        _playerColourHelper.BeanColor = _playerColor;
     }
     
     public void SpawnPlayer()
@@ -63,10 +49,12 @@ public class PlayerManager : MonoBehaviour
         Teleport(target.position, target.rotation);
         gameObject.GetComponent<InteractionManager>().resetInventory();
         gameObject.GetComponent<PlayerController>().reset();
-        
-        print("Spawned player (" + PlayerCount + ")");
     }
     
+    /// <summary>
+    /// Enables or Disables the player
+    /// </summary>
+    /// <param name="active"></param>
     public void SetPlayerActive(bool active)
     {
         foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = active;
@@ -94,7 +82,11 @@ public class PlayerManager : MonoBehaviour
 
         if (TryGetComponent(out InteractionManager im)) im.enabled = active;
     }
-
+    
+    /// <summary>
+    /// Gets the score (dropped off rubbish)
+    /// </summary>
+    /// <returns>int: score</returns>
     public int GetPlayerScore()
     {
         //TODO: this will need changing when we refactor the interaction manager stuff. this is just a nice location to get all the information from the player for UI and the such.
@@ -103,6 +95,10 @@ public class PlayerManager : MonoBehaviour
         return _interactionManager.GetTotalRubbishDroppedOff();
     }
 
+    /// <summary>
+    /// get the amount of rubbish the player is holding
+    /// </summary>
+    /// <returns>int: Total rubbish count the player is holding</returns>
     public int GetPlayerCarrying()
     {
         //TODO: this will need changing when we refactor the interaction manager stuff. this is just a nice location to get all the information from the player for UI and the such.
@@ -123,21 +119,46 @@ public class PlayerManager : MonoBehaviour
         }
         var target = _sceneInfo.GetNearestSpawnPoint(_targetGroup.Transform);
         Teleport(target.position, target.rotation);
+        
+        if (spawnInvulnerable)
+        {
+            //start respawn coroutine.
+            _respawnTimer = 0f;
+        }
+        else
+        {
+            _respawnTimer = respawnInvulnerableTime;
+        }
+        _playerColourHelper.StartPulsing(respawnPulseSpeed, 0.5f, 0.8f);
+        foreach (var collider in _playerColliders)
+        {
+            collider.excludeLayers = respawnDontCollideLayerMask;
+        }
+        // don't run two at once if respawned again
+        if (_respawnRoutine != null)
+        {
+            StopCoroutine(_respawnRoutine);   
+        }
+        _respawnRoutine = StartCoroutine(RespawnInvulnerabilityEnder());
     }
-    
-    private void OnTriggerEnter(Collider collider)
+
+    private IEnumerator RespawnInvulnerabilityEnder()
     {
-        var killVolume = collider.gameObject.GetComponent<KillVolume>();
-        if (killVolume == null)
-            return;
-        if (!killVolume.WillKill(KillVolume.Tags.KillPlayer)) return;
-        if (!_playerCollisionManager) 
-            _playerCollisionManager= gameObject.GetComponent<PlayerCollisionManager>();
-            
-        // throw it all (if the kill volume says so)!
-        if (killVolume.WillMakePlayerDropItems())
-            _playerCollisionManager.ThrowItems(GetPlayerCarrying());
-        RespawnPlayer();
+        // wait untill respawn timer is over, and respawn area is empty
+        while (_respawnTimer < respawnInvulnerableTime || !IsRespawnAreaEmpty())
+        {
+            yield return new WaitForFixedUpdate();;
+            _respawnTimer += Time.fixedDeltaTime;
+            Debug.Log($"Respawn timer {_respawnTimer}");
+        }
+
+        // stop pulsing, re-enable colliders
+        _playerColourHelper.StopPulsing();
+        foreach (var collider in _playerColliders)
+        {
+            collider.excludeLayers &= ~respawnDontCollideLayerMask;
+        }
+        _respawnRoutine = null;
     }
     
     private void Teleport(Vector3 position, Quaternion rotation)
@@ -162,29 +183,22 @@ public class PlayerManager : MonoBehaviour
         }
     }
     
-    
-    
-    // Colors this object's row in the Hierarchy window, runs when EditorApplication.RepaintHierarchyWindow(); happens
-    // only happens if in editor
-#if UNITY_EDITOR
-    [InitializeOnLoadMethod]
-    private static void HookHierarchy()
+    // thanks internet!
+    private bool IsRespawnAreaEmpty()
     {
-        EditorApplication.hierarchyWindowItemOnGUI += (id, rect) =>
-        {
-            var gameObject = EditorUtility.EntityIdToObject(id) as GameObject;
-            if (gameObject == null || !gameObject.TryGetComponent(out PlayerManager playerManager)) return;
+        var centre = bodyCollider.bounds.center;
+        var radius = bodyCollider.radius * MaxAbs(bodyCollider.transform.lossyScale);
 
-            EditorGUI.DrawRect(rect, playerManager.PlayerColor);
-            EditorGUI.LabelField(rect, gameObject.name, new GUIStyle(EditorStyles.label)
-            {
-                normal = { textColor = Color.black },
-                fontStyle = FontStyle.Bold
-            });
-        };
+        var count = Physics.OverlapSphereNonAlloc(centre, radius, _hits,
+            respawnDontCollideLayerMask, QueryTriggerInteraction.Ignore);
+
+        for (var i = 0; i < count; i++)
+        {
+            if (_hits[i] != bodyCollider)
+                return false;
+        }
+        return true;
     }
-#endif
-    
-   
+    private static float MaxAbs(Vector3 v) => Mathf.Max(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
 }
 }
