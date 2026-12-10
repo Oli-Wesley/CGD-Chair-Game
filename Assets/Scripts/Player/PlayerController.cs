@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -33,13 +34,18 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float pushCooldown = 1f;
     [SerializeField] private Color cooldownColor = Color.red;
 
+    [Header("Other")] [SerializeField] private float respawnHoldTime = 0.75f;
+
     // References set up in Awake()
     private GameObject _characterModel;
     private Rigidbody _rb;
     private PlayerInput _playerInput;
+    private PlayerManager _playerManager;
     private InputAction _moveAction;
     private InputAction _pushAction;
+    private InputAction _respawnAction;
     private ParticleSystem _driftParticles;
+    private ParticleSystem _dashParticles;
     private Material _modelMaterial;
     private Color _normalColor;
     
@@ -49,30 +55,33 @@ public class PlayerController : MonoBehaviour
     private Vector3 _smoothedUp = Vector3.up;           // used to tilt the model
     private bool _grounded = true;
     private float _nextPushTime;
+    private float _respawnHoldTime;
     
     private Vector3 _movingDirection = Vector3.zero;
     private Vector3 _flatVel = Vector3.zero;
 
     private bool PushOnCooldown => Time.time < _nextPushTime;
-
-
     
     private void Awake()
     {
         _rb = GetComponent<Rigidbody>();
         _playerInput = GetComponent<PlayerInput>(); 
+        _playerManager = GetComponent<PlayerManager>();
     }
 
     private void Start()
     {
         _characterModel = transform.Find("Player Model").gameObject;
-
-        _driftParticles = _characterModel.transform.Find("ParticleEmmiter").gameObject.GetComponent<ParticleSystem>();
+        
+        _driftParticles = _characterModel.transform.Find("DriftParticles").gameObject.GetComponent<ParticleSystem>();
+        _dashParticles = _characterModel.transform.Find("DashParticles").gameObject.GetComponent<ParticleSystem>();
         _driftParticles.Stop();
+        _dashParticles.Stop();
         
         _moveAction = _playerInput.actions["Move"];
         _pushAction = _playerInput.actions["Push"];
-
+        _respawnAction = _playerInput.actions["Respawn"];
+        
         // MeshRenderer on purpose: GetComponentInChildren<Renderer> could grab the particle renderer.
         // Use SkinnedMeshRenderer instead if the chair model is rigged.
         MeshRenderer meshRenderer = _characterModel.GetComponentInChildren<MeshRenderer>();
@@ -88,6 +97,11 @@ public class PlayerController : MonoBehaviour
     // Movement Logic
     private void FixedUpdate()
     {
+        // if the rigidbody isn't kinematic, the player is disabled by the spawning script, so can just return.
+        if (_rb.isKinematic)
+        {
+            return;
+        }
         // // thanks random online tutorial :D
         // Vector3 flatFacing = Vector3.ProjectOnPlane(_movingDirection, Vector3.up).normalized;
         // if (flatFacing.sqrMagnitude > 0.0001f)
@@ -113,6 +127,11 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        // if the rigidbody isnt kinematic, the player is disabled by the spawning script, so can just return.
+        if (_rb.isKinematic)
+        {
+            return;
+        }
         UpdateGroundState();
         
         // input check for _pushAction
@@ -120,10 +139,23 @@ public class PlayerController : MonoBehaviour
         {
             Push();
         }
-
         UpdateFacing();
         UpdateDriftParticles();
         UpdatePushTint();
+        
+        
+        if (_respawnAction.IsPressed() && _respawnHoldTime!= -1)
+        {
+            _respawnHoldTime += Time.deltaTime;
+            if (!(_respawnHoldTime >= respawnHoldTime)) return;
+            _playerManager.RespawnPlayer();
+            _respawnHoldTime = -1;
+
+        }
+        else if (_respawnAction.WasReleasedThisFrame())
+        {
+            _respawnHoldTime = 0;
+        }
     }
 
     private void Push()
@@ -132,6 +164,7 @@ public class PlayerController : MonoBehaviour
             return;
 
         _nextPushTime = Time.time + pushCooldown;
+        _dashParticles.Play();
 
         // Shove the way the chair is facing, along the ground.
         Vector3 pushDirection = Vector3.ProjectOnPlane(_facingDirection, _smoothedUp).normalized;
@@ -195,6 +228,20 @@ public class PlayerController : MonoBehaviour
         {
             _driftParticles.Stop();
         }
+    }
+
+    public bool isDashing()
+    {
+        return PushOnCooldown;
+    }
+
+    public void reset()
+    {
+        _nextPushTime = Time.time + pushCooldown;
+        _driftParticles.Stop();
+        _dashParticles.Stop();
+        _rb.angularVelocity = Vector3.zero;
+        _rb.linearVelocity = Vector3.zero;
     }
 }
 }
