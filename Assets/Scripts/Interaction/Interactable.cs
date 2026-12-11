@@ -45,7 +45,7 @@ namespace Interaction
         {
             if (_poolRoot != null) return;
 
-            GameObject rootObj = new GameObject("@ RubbishModelPool");
+            GameObject rootObj = new GameObject("!! RubbishModelPool");
             _poolRoot = rootObj.transform;
         }
 
@@ -60,6 +60,21 @@ namespace Interaction
         }
         #endregion
 
+
+        #region Pool Funcs
+
+        public void OnPoolSpawn()
+        {
+            SetType(initialRubbishType);
+        }
+
+        public void OnPoolDespawn()
+        {
+            ReleaseCurrentModel();
+        }
+
+        #endregion
+        
         #region Setters
 
         public void SetType(RubbishType rubbishType)
