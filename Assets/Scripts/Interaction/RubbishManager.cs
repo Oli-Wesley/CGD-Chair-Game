@@ -18,6 +18,9 @@ public class RubbishManager : MonoBehaviour
     
     [Tooltip("The distance to the player interactables are acted upon")]
     [SerializeField] private float interactionRange = 5f;
+    
+    [Tooltip("Scale multiplier when the item reaches the player (0 = invisible, 1 = no shrinking)")]
+    [SerializeField] [Range(0f, 1f)] private float minCollectScale = 0.15f;
         
     [Tooltip("The speed at which the interactables fly towards the player")]
     [SerializeField] private float flySpeed = 10f;
@@ -104,8 +107,12 @@ public class RubbishManager : MonoBehaviour
 
             if (nearestPlayer == null)
             {
-                item.IsBeingPulled = false;
-                item.PullProgress = 0f;
+                if (item.IsBeingPulled)
+                {
+                    item.IsBeingPulled = false;
+                    item.PullProgress = 0f;
+                    item.transform.localScale = item.InitialScale;
+                }
                 continue;
             }
 
@@ -122,9 +129,11 @@ public class RubbishManager : MonoBehaviour
 
             Vector3 arcPos = Vector3.Lerp(item.PullStartPos, nearestPlayer.position, item.PullProgress);
             arcPos.y += Mathf.Sin(item.PullProgress * Mathf.PI) * arcHeight;
-
             item.transform.position = arcPos;
 
+            float shrinkT = item.PullProgress * item.PullProgress;
+            item.transform.localScale = Vector3.Lerp(item.InitialScale, item.InitialScale * minCollectScale, shrinkT);
+            
             if (item.PullProgress >= 1f || closestDistSqr <= collectSqr)
             {
                 if(inventory.AddToInventory(rubbishType))

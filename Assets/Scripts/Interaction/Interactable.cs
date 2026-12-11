@@ -20,13 +20,36 @@ namespace Interaction
         
         private static Transform _poolRoot;
 
+        private Rigidbody _rigidbody;
         private GameObject _activeModel;
         private RubbishType _activeType;
         private bool _hasActiveModel;
         
-        public bool IsBeingPulled { get; set; }
+        // Movement Flare Vars
+        private bool _isBeingPulled;
+        
+        public bool IsBeingPulled
+        {
+            get => _isBeingPulled;
+            set
+            {
+                if (_isBeingPulled == value) return;
+                _isBeingPulled = value;
+
+                if (_rigidbody != null)
+                {
+                    _rigidbody.isKinematic = value;
+                    if (!value)
+                    {
+                        _rigidbody.linearVelocity = Vector3.zero;
+                        _rigidbody.angularVelocity = Vector3.zero;
+                    }
+                }
+            }
+        }
         public Vector3 PullStartPos { get; set; }
         public float PullProgress { get; set; }
+        public Vector3 InitialScale { get; private set; }
         
         #endregion
 
@@ -34,6 +57,9 @@ namespace Interaction
 
         private void Awake()
         {
+            _rigidbody = GetComponent<Rigidbody>();
+            InitialScale = transform.localScale;
+            
             EnsurePoolRoot();
 
             if (modelParent == null)
@@ -49,12 +75,16 @@ namespace Interaction
             if (_poolRoot != null) return;
 
             GameObject rootObj = new GameObject("!! RubbishModelPool");
+            DontDestroyOnLoad(rootObj);
             _poolRoot = rootObj.transform;
         }
 
         private void Start()
         {
-            if (initialRubbishType != RubbishType.NONE) SetType(initialRubbishType);
+            if (!_hasActiveModel && initialRubbishType != RubbishType.NONE)
+            {
+                SetType(initialRubbishType);
+            }
         }
         
         private void OnDisable()
@@ -68,12 +98,11 @@ namespace Interaction
         private void OnTriggerEnter(Collider other)
         { 
             // Kill Volume
-            var killVolume = other.gameObject.GetComponent<KillVolume>();
-            
-            if (killVolume == null)
-                return;
-            if (killVolume.WillKill(KillVolume.Tags.KillRubbish))
-                RubbishManager.Instance?.Despawn(this.gameObject);
+            if (other.TryGetComponent<KillVolume>(out var killVolume) &&
+                killVolume.WillKill(KillVolume.Tags.KillRubbish))
+            {
+                RubbishManager.Instance?.Despawn(gameObject);
+            }
         }
 
         #endregion
@@ -84,12 +113,22 @@ namespace Interaction
         {
             IsBeingPulled = false;
             PullProgress = 0f;
-            SetType(initialRubbishType);
+            transform.localScale = InitialScale;
+            
+            if (_rigidbody != null)
+            {
+                _rigidbody.isKinematic = false;
+                _rigidbody.linearVelocity = Vector3.zero;
+                _rigidbody.angularVelocity = Vector3.zero;
+            }
         }
 
         public void OnPoolDespawn()
         {
+            IsBeingPulled = false;
+            PullProgress = 0f;
             ReleaseCurrentModel();
+            transform.localScale = InitialScale;
         }
 
         #endregion
@@ -111,6 +150,7 @@ namespace Interaction
 
             queue.Enqueue(_activeModel);
             _activeModel = null;
+            _activeType = RubbishType.NONE;
             _hasActiveModel = false;
         }
         
