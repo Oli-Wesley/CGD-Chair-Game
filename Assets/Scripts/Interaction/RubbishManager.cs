@@ -14,6 +14,9 @@ public class RubbishManager : MonoBehaviour
     [SerializeField] GameObject rubbishPrefab;
     [SerializeField] private bool persistBetweenScenes = true;
     
+    [Tooltip("Y Level at which interactables get killed")]
+    [SerializeField] private float killY = -10f;
+    
     [Header("Player Interaction Settings (Pickup)")]
     
     [Tooltip("The distance to the player interactables are acted upon")]
@@ -97,6 +100,12 @@ public class RubbishManager : MonoBehaviour
         {
             Interactable item = _activeInteractables[i];
             RubbishType rubbishType = item.GetRubbishType();
+
+            if (item.transform.position.y < killY)
+            {
+                Despawn(item.gameObject);
+                continue;
+            }
             
             Transform nearestPlayer = GetNearestPlayer(
                 item.transform.position, 

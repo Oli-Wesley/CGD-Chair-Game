@@ -26,9 +26,6 @@ namespace Interaction
 
         [Header("General Settings")]
         
-        [Tooltip("The parent to spawn them too (Can be null)")]
-        [SerializeField] private Transform rubbishParent = null;
-        
         [Tooltip("What type of rubbish to spawn")]
         [SerializeField] private RubbishType typeToSpawn;
 
@@ -191,8 +188,7 @@ namespace Interaction
 
                 Vector3 direction = GetSpawnDirection();
                 float distance = Random.Range(minSpawnRadius, maxSpawnRadius);
-
-                obj.transform.SetParent(rubbishParent);
+                
                 obj.transform.SetPositionAndRotation(transform.position + direction * distance, Random.rotation);
                 obj.SetActive(true);
 

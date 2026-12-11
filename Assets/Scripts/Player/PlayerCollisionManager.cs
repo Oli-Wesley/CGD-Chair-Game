@@ -10,7 +10,7 @@ public class PlayerCollisionManager : MonoBehaviour
     [SerializeField] private InteractionManager interactionManager;
 
     [Tooltip("Spawner used to throw rubbish out of this player (auto-found in children if left empty)")]
-    [SerializeField] private IInteractableSpawner dropSpawner;
+    [SerializeField] private InteractableSpawner dropSpawner;
     
     [Header("Settings")]
     [Tooltip("How much rubbish this player drops when hit")]
@@ -33,7 +33,7 @@ public class PlayerCollisionManager : MonoBehaviour
     private void Awake()
     {
         if (!interactionManager) interactionManager = GetComponent<InteractionManager>();
-        if (!dropSpawner) dropSpawner = GetComponentInChildren<IInteractableSpawner>();
+        if (!dropSpawner) dropSpawner = GetComponentInChildren<InteractableSpawner>();
 
         if (!interactionManager) Debug.LogError($"[PlayerCollisionManager ({name})] No InteractionManager found");
         if (!dropSpawner) Debug.LogError($"[PlayerCollisionManager ({name})] No IInteractableSpawner found");

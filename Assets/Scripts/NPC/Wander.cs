@@ -17,7 +17,7 @@ namespace NPC
         [SerializeField] private float maxStartDelay = 30f;
 
         private NavMeshAgent _navmeshAgentComponent;
-        private IInteractableSpawner _spawnerComponent;
+        private InteractableSpawner _spawnerComponent;
         private Animator _animatorComponent;
         private float _timer;
 
@@ -25,7 +25,7 @@ namespace NPC
         {
             // REFERENCES
             _navmeshAgentComponent = GetComponent<NavMeshAgent>();
-            _spawnerComponent = GetComponent<IInteractableSpawner>();
+            _spawnerComponent = GetComponent<InteractableSpawner>();
             _animatorComponent = GetComponentInChildren<Animator>();
 
             // START DELAYED IF EXISTS

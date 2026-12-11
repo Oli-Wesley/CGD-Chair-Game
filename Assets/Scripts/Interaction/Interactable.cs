@@ -132,7 +132,8 @@ namespace Interaction
         }
 
         #endregion
-
+        
+        
         #region Polymorphic Model Logic
         
         private void ReleaseCurrentModel()
