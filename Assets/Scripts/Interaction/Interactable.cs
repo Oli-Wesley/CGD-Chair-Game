@@ -8,10 +8,9 @@ namespace Interaction
     [RequireComponent(typeof(Rigidbody), typeof(Collider))]
     public class Interactable : MonoBehaviour
     {
+        [Header("References")]
         [SerializeField] private RubbishVisualConfig rubbishVisualConfig;
         [SerializeField] private Transform modelParent;
-        
-        // DEBUG
         [SerializeField] private RubbishType initialRubbishType = RubbishType.NONE;
 
         #region Variables
@@ -24,6 +23,10 @@ namespace Interaction
         private GameObject _activeModel;
         private RubbishType _activeType;
         private bool _hasActiveModel;
+        
+        public bool IsBeingPulled { get; set; }
+        public Vector3 PullStartPos { get; set; }
+        public float PullProgress { get; set; }
         
         #endregion
 
@@ -60,11 +63,27 @@ namespace Interaction
         }
         #endregion
 
+        #region Trigger Handlers
+
+        private void OnTriggerEnter(Collider other)
+        { 
+            // Kill Volume
+            var killVolume = other.gameObject.GetComponent<KillVolume>();
+            
+            if (killVolume == null)
+                return;
+            if (killVolume.WillKill(KillVolume.Tags.KillRubbish))
+                RubbishManager.Instance?.Despawn(this.gameObject);
+        }
+
+        #endregion
 
         #region Pool Funcs
 
         public void OnPoolSpawn()
         {
+            IsBeingPulled = false;
+            PullProgress = 0f;
             SetType(initialRubbishType);
         }
 
@@ -74,33 +93,9 @@ namespace Interaction
         }
 
         #endregion
+
+        #region Polymorphic Model Logic
         
-        #region Setters
-
-        public void SetType(RubbishType rubbishType)
-        {
-            if (_hasActiveModel && _activeType == rubbishType) return;
-
-            ReleaseCurrentModel();
-            
-            if (rubbishVisualConfig == null || !rubbishVisualConfig.TryGetDefinition(rubbishType, out RubbishModelEntry def))
-                return;
-
-            if (def.model == null)
-                return;
-            
-            GameObject instance = GetFromPool(rubbishType, def.model);
-            instance.transform.SetParent(modelParent, false);
-            instance.transform.localPosition = Vector3.zero;
-            instance.transform.localRotation = Quaternion.identity;
-            instance.transform.localScale = def.localScale;
-            instance.SetActive(true);
-
-            _activeModel = instance;
-            _activeType = rubbishType;
-            _hasActiveModel = true;
-        }
-
         private void ReleaseCurrentModel()
         {
             if (!_hasActiveModel || _activeModel == null) return;
@@ -129,6 +124,36 @@ namespace Interaction
             }
 
             return Instantiate(prefab, _poolRoot);
+        }
+        
+        #endregion
+        
+        #region Setters & Getters
+
+        public RubbishType GetRubbishType() => _activeType;
+        
+        public void SetType(RubbishType rubbishType)
+        {
+            if (_hasActiveModel && _activeType == rubbishType) return;
+
+            ReleaseCurrentModel();
+            
+            if (rubbishVisualConfig == null || !rubbishVisualConfig.TryGetDefinition(rubbishType, out RubbishModelEntry def))
+                return;
+
+            if (def.model == null)
+                return;
+            
+            GameObject instance = GetFromPool(rubbishType, def.model);
+            instance.transform.SetParent(modelParent, false);
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            instance.transform.localScale = def.localScale;
+            instance.SetActive(true);
+
+            _activeModel = instance;
+            _activeType = rubbishType;
+            _hasActiveModel = true;
         }
         
         #endregion

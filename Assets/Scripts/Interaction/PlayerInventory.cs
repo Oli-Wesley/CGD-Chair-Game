@@ -15,7 +15,6 @@ namespace Interaction
         }
         
         [Header("Inventory Settings")]
-    
         [Tooltip("Total Items - Limits the inventory to hold this number TOTAL. \n" +
                  "Per Item Type - Limits the inventory to hold this much of each item. \n" +
                  "Infinite - Does what it says on the tin")]
@@ -24,17 +23,16 @@ namespace Interaction
 
         #region Variables
 
-        private Dictionary<RubbishType, int> _inventory = new Dictionary<RubbishType, int>();
+        private readonly Dictionary<RubbishType, int> _inventory = new Dictionary<RubbishType, int>();
 
         private int _rubbishPickedUp = 0;
         private int _rubbishDroppedOff = 0;
-        private bool _isFull = false;
 
         #endregion
     
         #region Setup
 
-        private void Start()
+        private void Awake()
         {
             // Initialise the Dictionary
             foreach (RubbishType type in Enum.GetValues(typeof(RubbishType)))
@@ -42,9 +40,29 @@ namespace Interaction
                 _inventory.Add(type, 0);
             }
         }
-    
+
+        private void Start()
+        {
+            // Fallback
+            if (RubbishManager.Instance != null)
+                RubbishManager.Instance.RegisterPlayer(transform, this);
+        }
+        
+        private void OnEnable()
+        {
+            if (RubbishManager.Instance != null) 
+                RubbishManager.Instance.RegisterPlayer(transform, this);
+        }
+
+        private void OnDisable()
+        {
+            if (RubbishManager.Instance != null) 
+                RubbishManager.Instance.UnregisterPlayer(transform);
+        }
+
         #endregion
 
+        
         #region Public Getters
     
         /// <summary>
@@ -59,7 +77,6 @@ namespace Interaction
         
             _rubbishPickedUp = 0;
             _rubbishDroppedOff = 0;
-            _isFull = false;
         }
 
         /// <summary>
@@ -73,8 +90,10 @@ namespace Interaction
         /// Ignored if InventoryCapacityMode = Infinite
         /// </summary>
         /// <returns>int</returns>
-        /// <remarks>Previously 'GetMaxInventory'</remarks>
-        public int GetInventoryCapacity() => capacity;
+        /// <remarks>Previously 'GetMaxInventory' and 'GetMaxRubbishCount'</remarks>
+        public int GetInventoryCapacity() => 
+            capacityMode == InventoryCapacityMode.Infinite ? -1 : capacity;
+        
 
         /// <summary>
         /// Returns the total number of items in the inventory
@@ -98,7 +117,7 @@ namespace Interaction
         /// <returns>int</returns>
         public int GetRubbishCountForType(RubbishType type)
         {
-            return _inventory[type];
+            return _inventory.TryGetValue(type, out int count) ? count : 0;
         }
    
         /// <summary>
@@ -113,7 +132,46 @@ namespace Interaction
         /// </summary>
         /// <returns>int</returns>
         public int GetTotalRubbishDroppedOff() => _rubbishDroppedOff;
-    
+
+        public bool CanAdd(RubbishType type, int amount = 1)
+        {
+            if (amount <= 0) return false;
+
+            switch (capacityMode)
+            {
+                case InventoryCapacityMode.TotalItems:
+                    return GetTotalRubbishCount() + amount <= capacity;
+                
+                case InventoryCapacityMode.PerItemType:
+                    _inventory.TryGetValue(type, out int currCount);
+                    return currCount + amount <= capacity;
+                
+                case InventoryCapacityMode.Infinite: return true;
+                
+                default: return false;
+            }
+        }
+
+        public bool IsFull()
+        {
+            switch (capacityMode)
+            {
+                case InventoryCapacityMode.TotalItems:
+                    return GetTotalRubbishCount() >= capacity;
+                
+                case InventoryCapacityMode.PerItemType:
+                    foreach (var kvp in _inventory)
+                    {
+                        if (kvp.Value < capacity) return false;
+                    }
+                    return true;
+                
+                case InventoryCapacityMode.Infinite:
+                default:
+                    return false;
+            }
+        }
+        
         #endregion
 
         #region Inventory Manipulators
@@ -172,9 +230,8 @@ namespace Interaction
         /// <returns>bool - Did it successfully remove all</returns>
         public bool RemoveFromInventory(RubbishType rubbishType, int amount = 1)
         {
-            if (amount <= 0)
-                return false;
-
+            if (amount <= 0) return false;
+            
             if (!_inventory.TryGetValue(rubbishType, out int currentCount) || currentCount <= 0)
                 return false;
 

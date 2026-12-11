@@ -22,7 +22,7 @@ public class InventoryDisplay : MonoBehaviour
     }
 
     [SerializeField] private List<Data> targetSlices;
-    [SerializeField] private InteractionManager interactionManager;
+    [SerializeField] private PlayerInventory playerInventory;
     [SerializeField] private float rotationSpeed = 30;
 
     [SerializeField] private float innerDiameter = 0.5f;
@@ -38,7 +38,7 @@ public class InventoryDisplay : MonoBehaviour
     private void Start()
     {
         // if max count -1 dont use this.
-        max_rubish = interactionManager.GetMaxRubbishCount();
+        max_rubish = playerInventory.GetInventoryCapacity();
         if (max_rubish == -1)
         {
             Destroy(this);
@@ -71,7 +71,7 @@ public class InventoryDisplay : MonoBehaviour
         foreach (var data in targetSlices)
         {
             var old_percentage = data.displayPercentage;
-            data.percentage = (float)interactionManager.GetRubbishCountForType(data.type) / max_rubish;
+            data.percentage = (float)playerInventory.GetRubbishCountForType(data.type) / max_rubish;
             data.displayPercentage = Mathf.Lerp(data.displayPercentage, data.percentage, Time.deltaTime * lerpSpeed);
             // when near enough just set it.
             if (Mathf.Abs(data.displayPercentage - data.percentage) < 0.002)

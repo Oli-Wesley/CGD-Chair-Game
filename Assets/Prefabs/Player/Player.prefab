@@ -150,7 +150,7 @@ MonoBehaviour:
     percentage: 0
     displayPercentage: 0
     fan: {fileID: 0}
-  interactionManager: {fileID: 6476799376833506541}
+  playerInventory: {fileID: 6131889745712514191}
   rotationSpeed: -30
   innerDiameter: 2
   outerDiameter: 2.5
@@ -5102,7 +5102,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7912930263789273644}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 291429b45692f46dfb63304d76d0e50d, type: 3}
   m_Name: 

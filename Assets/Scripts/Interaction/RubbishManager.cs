@@ -13,11 +13,29 @@ public class RubbishManager : MonoBehaviour
     [SerializeField][Range(16, 2048)] private int maxRubbishCount = 256;
     [SerializeField] GameObject rubbishPrefab;
     [SerializeField] private bool persistBetweenScenes = true;
+    
+    [Header("Player Interaction Settings (Pickup)")]
+    
+    [Tooltip("The distance to the player interactables are acted upon")]
+    [SerializeField] private float interactionRange = 5f;
+        
+    [Tooltip("The speed at which the interactables fly towards the player")]
+    [SerializeField] private float flySpeed = 10f;
+
+    [Tooltip("The height of the arc the rubbish follows")] 
+    [SerializeField] private float arcHeight = 3f;
+    
+    [Tooltip("The distance from the player that the interactables are added to the inventory")]
+    [SerializeField] private float minCollectDistance = 1f;
 
     #region Variables
 
     private ObjectPool<GameObject> _pool;
-    private Dictionary<GameObject, Interactable> _lookup = new Dictionary<GameObject, Interactable>();
+    private readonly Dictionary<GameObject, Interactable> _lookup = new Dictionary<GameObject, Interactable>();
+    
+    private readonly List<Interactable> _activeInteractables = new List<Interactable>();
+    private readonly Dictionary<Transform, PlayerInventory> _players = new Dictionary<Transform, PlayerInventory>();
+    
     private bool _isPrewarming;
     private int _prewarmSize;
 
@@ -57,10 +75,108 @@ public class RubbishManager : MonoBehaviour
         
         _pool?.Dispose();
         _lookup.Clear();
+        _activeInteractables.Clear();
+        _players.Clear();
     }
 
     #endregion
 
+    #region Interactable Movement
+
+    private void Update()
+    {
+        if (_players.Count == 0 || _activeInteractables.Count == 0) return;
+        
+        float radiusSqr = interactionRange * interactionRange;
+        float collectSqr = minCollectDistance * minCollectDistance;
+
+        for (int i = _activeInteractables.Count - 1; i >= 0; i--)
+        {
+            Interactable item = _activeInteractables[i];
+            RubbishType rubbishType = item.GetRubbishType();
+            
+            Transform nearestPlayer = GetNearestPlayer(
+                item.transform.position, 
+                radiusSqr, 
+                rubbishType,
+                out PlayerInventory inventory,
+                out float closestDistSqr);
+
+            if (nearestPlayer == null)
+            {
+                item.IsBeingPulled = false;
+                item.PullProgress = 0f;
+                continue;
+            }
+
+            if (!item.IsBeingPulled)
+            {
+                item.IsBeingPulled = true;
+                item.PullStartPos = item.transform.position;
+                item.PullProgress = 0f;
+            }
+            
+            // Move Towards Player In Arc
+            float totalDist = Mathf.Max(0.01f, Vector3.Distance(item.PullStartPos, nearestPlayer.position));
+            item.PullProgress = Mathf.MoveTowards(item.PullProgress, 1f, (flySpeed / totalDist) * Time.deltaTime);
+
+            Vector3 arcPos = Vector3.Lerp(item.PullStartPos, nearestPlayer.position, item.PullProgress);
+            arcPos.y += Mathf.Sin(item.PullProgress * Mathf.PI) * arcHeight;
+
+            item.transform.position = arcPos;
+
+            if (item.PullProgress >= 1f || closestDistSqr <= collectSqr)
+            {
+                if(inventory.AddToInventory(rubbishType))
+                {
+                    Despawn(item.gameObject);
+                }
+                else
+                {
+                    item.IsBeingPulled = false;
+                    item.PullProgress = 0f;
+                }
+            }
+        }
+    }
+    
+    private Transform GetNearestPlayer(
+        Vector3 itemPos, 
+        float maxRadiusSqr, 
+        RubbishType rubbishType,
+        out PlayerInventory inventory, 
+        out float closestDistSqr)
+    {
+        Transform nearest = null;
+        inventory = null;
+        closestDistSqr = maxRadiusSqr;
+
+        foreach (var kvp in _players)
+        {
+            Transform player = kvp.Key;
+            PlayerInventory playerInventory = kvp.Value;
+            if (player == null || playerInventory == null) continue;
+            
+            if (!player.gameObject.activeInHierarchy) continue;
+            if (!playerInventory.CanAdd(rubbishType)) continue;
+            
+            float dx = player.position.x - itemPos.x;
+            float dz = player.position.z - itemPos.z;
+            float distSqr = dx * dx + dz * dz;
+
+            if (distSqr < closestDistSqr)
+            {
+                closestDistSqr = distSqr;
+                nearest = player;
+                inventory = kvp.Value;
+            }
+        }
+        
+        return nearest;
+    }
+
+    #endregion
+    
     #region Pool Logic
 
     private void CreatePool()
@@ -127,11 +243,32 @@ public class RubbishManager : MonoBehaviour
 
     #region Public API
 
+    public void RegisterPlayer(Transform player, PlayerInventory inventory)
+    {
+        if (player != null && inventory != null)
+        {
+            _players[player] = inventory;
+        }
+    }
+
+    public void UnregisterPlayer(Transform player)
+    {
+        if (player != null)
+        {
+            _players.Remove(player);
+        }
+    }
+    
     public GameObject Spawn(Vector3 position, Quaternion rotation, RubbishType type)
     {
         GameObject obj = _pool.Get();
         obj.transform.SetPositionAndRotation(position, rotation);
-        if (TryGetInteractable(obj, out var interactable)) interactable.SetType(type);
+
+        if (_lookup.TryGetValue(obj, out var interactable))
+        {
+            interactable.SetType(type);
+            _activeInteractables.Add(interactable);
+        }
         
         return obj;
     }
@@ -139,6 +276,18 @@ public class RubbishManager : MonoBehaviour
     public void Despawn(GameObject obj)
     {
         if (obj == null || !obj.activeSelf) return;
+
+        if (_lookup.TryGetValue(obj, out var interactable))
+        {
+            int index = _activeInteractables.IndexOf(interactable);
+            if (index >= 0)
+            {
+                int last = _activeInteractables.Count - 1;
+                _activeInteractables[index] = _activeInteractables[last];
+                _activeInteractables.RemoveAt(last);
+            }
+        }
+        
         _pool.Release(obj);
     }
     
