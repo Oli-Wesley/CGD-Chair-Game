@@ -20,7 +20,7 @@ namespace Interaction
      * - Harry
      */
     
-    public class IInteractableSpawner : MonoBehaviour
+    public class InteractableSpawner : MonoBehaviour
     {
         #region Settings
 
