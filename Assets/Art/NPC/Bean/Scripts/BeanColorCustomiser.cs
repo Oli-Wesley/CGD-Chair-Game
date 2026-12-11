@@ -23,19 +23,9 @@ public class BeanColor : MonoBehaviour
             beanBodyMaterialInstance = beanBody.material;
         }
 
-        // PULL COLOR FROM PARENT PLAYER MANAGER IF IT EXISTS
-        PlayerManager playerManager = GetComponentInParent<PlayerManager>();
-        if (playerManager != null)
-        {
-            targetColor = playerManager.playerColor;
-        }
-        else
-        {
-            // PICK A RANDOM COLOR IF NO PLAYER MANAGER OR COLOR IS UNASSIGNED
-            targetColor = Random.ColorHSV(0f, 1f, 0.8f, 1f, 0.8f, 1f);
-        }
+        // pick a random colour
+        targetColor = Random.ColorHSV(0f, 1f, 0.8f, 1f, 0.8f, 1f);
 
-        // apply initial colours when the game starts
         SetMainColors(targetColor);
     }
 

@@ -48,6 +48,8 @@ public class InventoryDisplay : MonoBehaviour
         foreach (var data in targetSlices)
         {
             data.fan = new GameObject(data.type.ToString());
+            data.fan.tag = gameObject.tag;
+            data.fan.layer = gameObject.layer;
             data.fan.transform.SetParent(transform, false);
             data.fan.transform.localPosition = Vector3.zero;
             data.fan.transform.localRotation = Quaternion.identity;
