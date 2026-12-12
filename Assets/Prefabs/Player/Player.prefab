@@ -5093,7 +5093,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
   capacityMode: 0
-  capacity: 50
+  capacity: 100
 --- !u!114 &4189354310768717887
 MonoBehaviour:
   m_ObjectHideFlags: 0

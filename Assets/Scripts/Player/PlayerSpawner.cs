@@ -1,12 +1,10 @@
-using System.Collections;
+
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.Cinemachine;
-using Unity.AppUI.UI;
-using UnityEditor;
-using UnityEngine.Serialization;
+using Interaction;
 
 namespace Player
 {

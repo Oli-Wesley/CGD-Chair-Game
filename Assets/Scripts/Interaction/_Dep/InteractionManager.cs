@@ -63,7 +63,7 @@ namespace Interaction
         private Dictionary<GameObject, RubbishType> _playerInventory = new Dictionary<GameObject, RubbishType>();
         private List<GameObject> _objectsToDropOff = new List<GameObject>();
     
-        private IDropoffPoint _currentDropoffPoint;
+        private DropoffPoint _currentDropoffPoint;
         
         private int _rubbishPickedUp = 0;
         private int _rubbishDroppedOff = 0;
@@ -133,15 +133,15 @@ namespace Interaction
         }
 
         private void OnEnable()
-        {
-            IDropoffPoint.OnDropOffPointEntered += HandleDropOffEnter;
-            IDropoffPoint.OnDropOffPointExited += HandleDropOffExit;
+        { 
+            DropoffPoint.OnDropOffPointEntered += HandleDropOffEnter;
+            DropoffPoint.OnDropOffPointExited += HandleDropOffExit;
         }
     
         private void OnDisable()
         {
-            IDropoffPoint.OnDropOffPointEntered -= HandleDropOffEnter;
-            IDropoffPoint.OnDropOffPointExited -= HandleDropOffExit;
+            DropoffPoint.OnDropOffPointEntered -= HandleDropOffEnter;
+            DropoffPoint.OnDropOffPointExited -= HandleDropOffExit;
         }
 
         #endregion
@@ -468,7 +468,7 @@ namespace Interaction
     
         #region Item Drop Off Logic
 
-        private void HandleDropOffEnter(IDropoffPoint dropOffPoint, int playerID)
+        private void HandleDropOffEnter(DropoffPoint dropOffPoint, int playerID)
         {
             if (playerID != _playerID) return;  // Skip players that aren't THIS player
             
@@ -476,7 +476,7 @@ namespace Interaction
             GetItemsToDropOff();
         }
 
-        private void HandleDropOffExit(IDropoffPoint dropOffPoint, int playerID)
+        private void HandleDropOffExit(DropoffPoint dropOffPoint, int playerID)
         {
             if (playerID != _playerID) return;  // Skip players that aren't THIS player
             

@@ -31,6 +31,16 @@ namespace Interaction
 
         #endregion
     
+        #region Events
+
+        /// <summary>
+        /// Event called every time rubbish is added to the player inventory
+        /// Carries: RubbishType and PlayerInventory id
+        /// </summary>
+        public static event Action<RubbishType, int> OnRubbishCollected;
+        
+        #endregion
+        
         #region Setup
 
         private void Awake()
@@ -216,6 +226,7 @@ namespace Interaction
                     int amtToAdd = Mathf.Min(spaceLeft, amount);
                     _inventory[rubbishType] = currentCount + amtToAdd;
                     _rubbishPickedUp += amtToAdd;
+                    OnRubbishCollected?.Invoke(rubbishType, _invPlayerID);
                     return amtToAdd == amount;
                 }
 
@@ -227,6 +238,7 @@ namespace Interaction
                     int amtToAdd = Mathf.Min(spaceLeft, amount);
                     _inventory[rubbishType] = currentCount + amtToAdd;
                     _rubbishPickedUp += amtToAdd;
+                    OnRubbishCollected?.Invoke(rubbishType, _invPlayerID);
                     return amtToAdd == amount;
                 }
 
@@ -234,6 +246,7 @@ namespace Interaction
                 {
                     _inventory[rubbishType] = currentCount + amount;
                     _rubbishPickedUp += amount;
+                    OnRubbishCollected?.Invoke(rubbishType, _invPlayerID);
                     return true;
                 }
             
@@ -310,6 +323,13 @@ namespace Interaction
             }
 
             return removedItems;
+        }
+
+        public bool DropOffItem(RubbishType rubbishType, int amount = 1)
+        {
+            if (!RemoveFromInventory(rubbishType, amount)) return false;
+            _rubbishDroppedOff += amount;
+            return true;
         }
 
         #endregion
