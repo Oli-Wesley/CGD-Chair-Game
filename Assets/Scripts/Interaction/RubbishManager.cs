@@ -52,7 +52,8 @@ namespace  Interaction
 
         private readonly List<Interactable> _activeInteractables = new List<Interactable>();
         private readonly Dictionary<Transform, PlayerInventory> _players = new Dictionary<Transform, PlayerInventory>();
-
+        private readonly List<RubbishGrabber> _grabbers = new List<RubbishGrabber>();
+        
         private int _poolAllocatedSize;
         private bool _isPrewarming;
         private int _prewarmSize;
@@ -89,6 +90,12 @@ namespace  Interaction
             // Create & Prewarm Pool
             _prewarmSize = Mathf.RoundToInt(maxRubbishCount * 0.2f);
             CreatePool();
+            
+            // Auto-Register Grabbers
+            foreach (var grabber in FindObjectsByType<RubbishGrabber>(FindObjectsSortMode.None))
+            {
+                if (grabber.isActiveAndEnabled) RegisterGrabber(grabber);
+            }
         }
 
         private void OnDestroy()
@@ -100,6 +107,7 @@ namespace  Interaction
             _activeInteractables.Clear();
             _activeDropoffVisualCount = 0;
             _players.Clear();
+            _grabbers.Clear();
         }
 
         #endregion
@@ -108,7 +116,7 @@ namespace  Interaction
 
         private void Update()
         {
-            if (_players.Count == 0 || _activeInteractables.Count == 0) return;
+            if (_activeInteractables.Count == 0) return;
 
             float radiusSqr = interactionRange * interactionRange;
             float collectSqr = minCollectDistance * minCollectDistance;
@@ -116,24 +124,32 @@ namespace  Interaction
             for (int i = _activeInteractables.Count - 1; i >= 0; i--)
             {
                 Interactable item = _activeInteractables[i];
-                RubbishType rubbishType = item.GetRubbishType();
-
+                
                 if (item.transform.position.y < killY)
                 {
                     Despawn(item.gameObject);
                     continue;
                 }
-
+                
                 if (!item.CanBePickedUp) continue;
-
+                if (_players.Count == 0 && _grabbers.Count == 0) continue;
+                
+                RubbishType rubbishType = item.GetRubbishType();
+                
                 Transform nearestPlayer = GetNearestPlayer(
                     item.transform.position,
                     radiusSqr,
                     rubbishType,
                     out PlayerInventory inventory,
-                    out float closestDistSqr);
+                    out float playerDistSqr);
 
-                if (nearestPlayer == null)
+                RubbishGrabber nearestGrabber = GetNearestGrabber(
+                    item.transform.position,
+                    out float grabberDistSqr);
+                
+                bool useGrabber = nearestGrabber != null && (nearestPlayer == null || grabberDistSqr < playerDistSqr);
+
+                if (nearestPlayer == null && !useGrabber)
                 {
                     if (item.IsBeingPulled)
                     {
@@ -151,7 +167,13 @@ namespace  Interaction
 
                     continue;
                 }
-
+                
+                Transform targetTransform = useGrabber ? nearestGrabber.TargetTransform : nearestPlayer;
+                float targetDistSqr = useGrabber ? grabberDistSqr : playerDistSqr;
+                float activeFlySpeed = useGrabber ? flySpeed * nearestGrabber.PullSpeedMultiplier : flySpeed;
+                float activeArcHeight = useGrabber ? nearestGrabber.ArcHeight : arcHeight;
+                float activeCollectSqr = useGrabber ? nearestGrabber.ConsumeDistanceSqr : collectSqr;
+                
                 if (!item.IsBeingPulled)
                 {
                     item.IsBeingPulled = true;
@@ -160,23 +182,28 @@ namespace  Interaction
                 }
 
                 // Move Towards Player In Arc
-                float totalDist = Mathf.Max(0.01f, Vector3.Distance(item.PullStartPos, nearestPlayer.position));
-                item.PullProgress = Mathf.MoveTowards(item.PullProgress, 1f, (flySpeed / totalDist) * Time.deltaTime);
+                float totalDist = Mathf.Max(0.01f, Vector3.Distance(item.PullStartPos, targetTransform.position));
+                item.PullProgress = Mathf.MoveTowards(item.PullProgress, 1f, (activeFlySpeed / totalDist) * Time.deltaTime);
 
-                Vector3 arcPos = Vector3.Lerp(item.PullStartPos, nearestPlayer.position, item.PullProgress);
-                arcPos.y += Mathf.Sin(item.PullProgress * Mathf.PI) * arcHeight;
+                Vector3 arcPos = Vector3.Lerp(item.PullStartPos, targetTransform.position, item.PullProgress);
+                arcPos.y += Mathf.Sin(item.PullProgress * Mathf.PI) * activeArcHeight;
                 item.transform.position = arcPos;
 
                 float shrinkT = item.PullProgress * item.PullProgress;
-                item.transform.localScale =
+                item.transform.localScale = 
                     Vector3.Lerp(
                         item.InitialScale, 
                         item.InitialScale * minCollectScale, 
                         shrinkT);
 
-                if (item.PullProgress >= 1f || closestDistSqr <= collectSqr)
+                if (item.PullProgress >= 1f || targetDistSqr <= activeCollectSqr)
                 {
-                    if (inventory.AddToInventory(rubbishType))
+                    if (useGrabber)
+                    {
+                        nearestGrabber.NotifyGrabbed(rubbishType);
+                        Despawn(item.gameObject);
+                    }
+                    else if (inventory.AddToInventory(rubbishType))
                     {
                         Despawn(item.gameObject);
                     }
@@ -244,6 +271,31 @@ namespace  Interaction
 
                 rb.linearVelocity = awayDir * rejectHorizontalForce + Vector3.up * rejectUpwardForce;
             }
+        }
+
+        private RubbishGrabber GetNearestGrabber(Vector3 itemPos, out float closestDistSqr)
+        {
+            RubbishGrabber nearestGrabber = null;
+            closestDistSqr = float.MaxValue;
+
+            for (int i = 0; i < _grabbers.Count; i++)
+            {
+                RubbishGrabber grabber = _grabbers[i];
+                if (grabber == null || !grabber.isActiveAndEnabled) continue;
+                
+                Vector3 targetPos = grabber.TargetTransform.position;
+                float dx = targetPos.x - itemPos.x;
+                float dz = targetPos.z - itemPos.z;
+                float distSqr = dx * dx + dz * dz;
+
+                if (distSqr <= grabber.GrabRadiusSqr && distSqr < closestDistSqr)
+                {
+                    closestDistSqr = distSqr;
+                    nearestGrabber = grabber;
+                }
+            }
+            
+            return nearestGrabber;
         }
         #endregion
 
@@ -341,6 +393,29 @@ namespace  Interaction
             }
         }
 
+        /// <summary>
+        /// Register a new grabber
+        /// This shouldn't really be called outside of the RubbishGrabber comp
+        /// </summary>
+        /// <param name="grabber">Grabber to register</param>
+        public void RegisterGrabber(RubbishGrabber grabber)
+        {
+            if (grabber != null && !_grabbers.Contains(grabber))
+            {
+                _grabbers.Add(grabber);
+            }
+        }
+        
+        /// <summary>
+        /// Unregisters a  grabber
+        /// This shouldn't really be called outside of the RubbishGrabber comp
+        /// </summary>
+        /// <param name="grabber">Grabber to unregister</param>
+        public void UnregisterGrabber(RubbishGrabber grabber)
+        {
+            if (grabber != null) _grabbers.Remove(grabber);
+        }
+        
         /// <summary>
         /// Spawns rubbish from the pool
         /// </summary>
@@ -483,15 +558,15 @@ namespace  Interaction
                         i--;
                     }
                 }
-                
-                int requriredPoolSize = maxRubbishCount + dropOffBuffer;
-                if (_pool == null || requriredPoolSize > _poolAllocatedSize)
+            }
+            
+            int requriredPoolSize = maxRubbishCount + dropOffBuffer;
+            if (_pool == null || requriredPoolSize > _poolAllocatedSize)
+            {
+                if (_activeInteractables.Count == 0)
                 {
-                    if (_activeInteractables.Count == 0)
-                    {
-                        _pool?.Dispose();
-                        CreatePool();
-                    }
+                    _pool?.Dispose();
+                    CreatePool();
                 }
             }
         }
