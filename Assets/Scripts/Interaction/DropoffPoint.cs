@@ -263,7 +263,8 @@ namespace Interaction
             if (RubbishManager.Instance == null) return;
             
             Vector3 spawnPos = session.playerTransform.position + Vector3.up * spawnHeightOffset;
-            GameObject obj = RubbishManager.Instance.Spawn(spawnPos, Quaternion.identity, acceptedType);
+            GameObject obj = RubbishManager.Instance.Spawn(spawnPos, Quaternion.identity, acceptedType, true);
+            if (obj == null) return;
             
             Vector3 initialScale = obj.transform.localScale;
             if (RubbishManager.Instance.TryGetInteractable(obj, out var interactable))

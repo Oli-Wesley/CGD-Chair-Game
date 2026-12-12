@@ -52,6 +52,7 @@ namespace Interaction
         public Vector3 PullStartPos { get; set; }
         public float PullProgress { get; set; }
         public Vector3 InitialScale { get; private set; }
+        public bool IsDropoffVisual = false;
         
         #endregion
 
@@ -120,6 +121,7 @@ namespace Interaction
             PullProgress = 0f;
             transform.localScale = InitialScale;
             CanBePickedUp = true;
+            IsDropoffVisual = false;
             
             if (_rigidbody != null)
             {
@@ -139,7 +141,6 @@ namespace Interaction
         }
 
         #endregion
-        
         
         #region Polymorphic Model Logic
         

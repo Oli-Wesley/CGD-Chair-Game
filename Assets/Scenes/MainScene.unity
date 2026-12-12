@@ -930,6 +930,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1864526569}
     m_Modifications:
+    - target: {fileID: 436448291443365423, guid: 74f98102ac96e447dac2986185a7f917, type: 3}
+      propertyPath: maxRubbishCount
+      value: 512
+      objectReference: {fileID: 0}
     - target: {fileID: 3992329777312978315, guid: 74f98102ac96e447dac2986185a7f917, type: 3}
       propertyPath: m_Name
       value: '!! RubbishManager'
@@ -2323,7 +2327,7 @@ MonoBehaviour:
     sceneAsset: {fileID: 102900000, guid: 7b6f3b670ada7594dbcf5970fb7df39d, type: 3}
     sceneName: DanielCityScene
     winConditions:
-    - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
+    - {fileID: 11400000, guid: fb2240b8a8ccc4cf492a5281911540c8, type: 2}
   - prettySceneName: Playground Test
     sceneAsset: {fileID: 102900000, guid: 842dda5daf33abd48800d9a43e43a032, type: 3}
     sceneName: PlaygroundLevel

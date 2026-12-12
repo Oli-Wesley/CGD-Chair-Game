@@ -11,33 +11,39 @@ namespace  Interaction
     {
         public static RubbishManager Instance { get; private set; }
 
-        [Header("Rubbish Manager Settings")] [SerializeField] [Range(16, 2048)]
-        private int maxRubbishCount = 256;
-
+        [Header("Rubbish Manager Settings")] 
+        [SerializeField] [Range(16, 2048)] private int maxRubbishCount = 256;
+        [SerializeField] [Range(0, 64)] private int dropOffBuffer = 64;
+        
         [SerializeField] GameObject rubbishPrefab;
         [SerializeField] private bool persistBetweenScenes = true;
 
-        [Tooltip("Y Level at which interactables get killed")] [SerializeField]
-        private float killY = -10f;
+        [Tooltip("Y Level at which interactables get killed")] 
+        [SerializeField] private float killY = -10f;
 
+        
         [Header("Player Interaction Settings (Pickup)")]
         [Tooltip("The distance to the player interactables are acted upon")]
-        [SerializeField]
-        private float interactionRange = 5f;
+        [SerializeField] private float interactionRange = 5f;
 
         [Tooltip("Scale multiplier when the item reaches the player (0 = invisible, 1 = no shrinking)")]
-        [SerializeField]
-        [Range(0f, 1f)]
-        private float minCollectScale = 0.15f;
+        [SerializeField] [Range(0f, 1f)] private float minCollectScale = 0.15f;
 
-        [Tooltip("The speed at which the interactables fly towards the player")] [SerializeField]
-        private float flySpeed = 10f;
+        [Tooltip("The speed at which the interactables fly towards the player")] 
+        [SerializeField] private float flySpeed = 10f;
 
-        [Tooltip("The height of the arc the rubbish follows")] [SerializeField]
-        private float arcHeight = 3f;
+        [Tooltip("The height of the arc the rubbish follows")] 
+        [SerializeField] private float arcHeight = 3f;
 
-        [Tooltip("The distance from the player that the interactables are added to the inventory")] [SerializeField]
-        private float minCollectDistance = 1f;
+        [Tooltip("The distance from the player that the interactables are added to the inventory")] 
+        [SerializeField] private float minCollectDistance = 1f;
+        
+        [Header("Player Interaction Settings (Rejection)")]
+        [Tooltip("Horizontal speed applied when an airborne item is rejected")]
+        [SerializeField] private float rejectHorizontalForce = 4f;
+
+        [Tooltip("Vertical speed applied when an airborne item is rejected")]
+        [SerializeField] private float rejectUpwardForce = 3f;
 
         #region Variables
 
@@ -47,8 +53,11 @@ namespace  Interaction
         private readonly List<Interactable> _activeInteractables = new List<Interactable>();
         private readonly Dictionary<Transform, PlayerInventory> _players = new Dictionary<Transform, PlayerInventory>();
 
+        private int _poolAllocatedSize;
         private bool _isPrewarming;
         private int _prewarmSize;
+
+        private int _activeDropoffVisualCount;
 
         #endregion
         
@@ -89,6 +98,7 @@ namespace  Interaction
             _pool?.Dispose();
             _lookup.Clear();
             _activeInteractables.Clear();
+            _activeDropoffVisualCount = 0;
             _players.Clear();
         }
 
@@ -127,9 +137,16 @@ namespace  Interaction
                 {
                     if (item.IsBeingPulled)
                     {
-                        item.IsBeingPulled = false;
-                        item.PullProgress = 0f;
-                        item.transform.localScale = item.InitialScale;
+                        Transform anyPlayer = GetNearestPlayer(
+                            item.transform.position,
+                            float.MaxValue,
+                            rubbishType,
+                            out _,
+                            out _,
+                            ignoreCapacity: true);
+
+                        Vector3 pushOrigin = anyPlayer != null ? anyPlayer.position : item.transform.position;
+                        RejectMidAirItem(item, pushOrigin);
                     }
 
                     continue;
@@ -165,8 +182,7 @@ namespace  Interaction
                     }
                     else
                     {
-                        item.IsBeingPulled = false;
-                        item.PullProgress = 0f;
+                        RejectMidAirItem(item, nearestPlayer.position);
                     }
                 }
             }
@@ -177,7 +193,8 @@ namespace  Interaction
             float maxRadiusSqr,
             RubbishType rubbishType,
             out PlayerInventory inventory,
-            out float closestDistSqr)
+            out float closestDistSqr,
+            bool ignoreCapacity = false)
         {
             Transform nearest = null;
             inventory = null;
@@ -190,7 +207,7 @@ namespace  Interaction
                 if (player == null || playerInventory == null) continue;
 
                 if (!player.gameObject.activeInHierarchy) continue;
-                if (!playerInventory.CanAdd(rubbishType)) continue;
+                if (!ignoreCapacity && !playerInventory.CanAdd(rubbishType)) continue;
 
                 float dx = player.position.x - itemPos.x;
                 float dz = player.position.z - itemPos.z;
@@ -207,12 +224,35 @@ namespace  Interaction
             return nearest;
         }
 
+
+        private void RejectMidAirItem(Interactable item, Vector3 playerPos)
+        {
+            item.IsBeingPulled = false;
+            item.PullProgress = 0f;
+            item.transform.localScale = item.InitialScale;
+
+            if (item.TryGetComponent<Rigidbody>(out var rb))
+            {
+                Vector3 awayDir = (item.transform.position - playerPos);
+                awayDir.y = 0;
+                if (awayDir.sqrMagnitude < 0.001f)
+                {
+                    awayDir = UnityEngine.Random.insideUnitSphere;
+                    awayDir.y = 0;
+                }
+                awayDir.Normalize();
+
+                rb.linearVelocity = awayDir * rejectHorizontalForce + Vector3.up * rejectUpwardForce;
+            }
+        }
         #endregion
 
         #region Pool Logic
 
         private void CreatePool()
         {
+            _poolAllocatedSize = maxRubbishCount + dropOffBuffer;
+            
             _pool = new ObjectPool<GameObject>(
                 createFunc: () =>
                 {
@@ -248,7 +288,7 @@ namespace  Interaction
                 },
                 collectionCheck: true,
                 defaultCapacity: _prewarmSize,
-                maxSize: maxRubbishCount
+                maxSize: _poolAllocatedSize
             );
 
             PrewarmPool();
@@ -276,6 +316,11 @@ namespace  Interaction
 
         #region Public API
 
+        /// <summary>
+        /// Registers the player and their inventory for interactions
+        /// </summary>
+        /// <param name="player">The transform of the player</param>
+        /// <param name="inventory">The inventory component of the player</param>
         public void RegisterPlayer(Transform player, PlayerInventory inventory)
         {
             if (player != null && inventory != null)
@@ -284,6 +329,10 @@ namespace  Interaction
             }
         }
 
+        /// <summary>
+        /// Registers the player and their inventory
+        /// </summary>
+        /// <param name="player">The transform of the player</param>
         public void UnregisterPlayer(Transform player)
         {
             if (player != null)
@@ -292,13 +341,47 @@ namespace  Interaction
             }
         }
 
-        public GameObject Spawn(Vector3 position, Quaternion rotation, RubbishType type)
+        /// <summary>
+        /// Spawns rubbish from the pool
+        /// </summary>
+        /// <param name="position">Position to spawn the rubbish</param>
+        /// <param name="rotation">Rotation to spawn the rubbish</param>
+        /// <param name="type">Type of rubbish to spawn</param>
+        /// <param name="isDropoffVisual">Is it being used for drop off (this should almost always be false)</param>
+        /// <returns>The Object Spawned</returns>
+        public GameObject Spawn(Vector3 position, Quaternion rotation, RubbishType type, bool isDropoffVisual = false)
         {
+            if (!isDropoffVisual)
+            {
+                int activeWorldCount = _activeInteractables.Count - _activeDropoffVisualCount;
+
+                if (activeWorldCount >= maxRubbishCount)
+                {
+                    // Recycle oldest item
+                    for (int i = 0; i < _activeInteractables.Count; i++)
+                    {
+                        Interactable candidate = _activeInteractables[i];
+                        if (!candidate.IsDropoffVisual && !candidate.IsBeingPulled)
+                        {
+                            Despawn(candidate.gameObject);
+                            break;
+                        }
+                    }
+                    
+                    if (_activeInteractables.Count - _activeDropoffVisualCount >= maxRubbishCount)
+                    {
+                        return null;
+                    }
+                }
+            }
             GameObject obj = _pool.Get();
             obj.transform.SetPositionAndRotation(position, rotation);
 
             if (_lookup.TryGetValue(obj, out var interactable))
             {
+                interactable.IsDropoffVisual = isDropoffVisual;
+                if (isDropoffVisual) _activeDropoffVisualCount++;
+
                 interactable.SetType(type);
                 _activeInteractables.Add(interactable);
             }
@@ -306,12 +389,22 @@ namespace  Interaction
             return obj;
         }
 
+        /// <summary>
+        /// Despawns rubbish back into pool
+        /// </summary>
+        /// <param name="obj">Object to despawn</param>
         public void Despawn(GameObject obj)
         {
             if (obj == null || !obj.activeSelf) return;
 
             if (_lookup.TryGetValue(obj, out var interactable))
             {
+                if (interactable.IsDropoffVisual)
+                {
+                    _activeDropoffVisualCount = Mathf.Max(0, _activeDropoffVisualCount - 1);
+                    interactable.IsDropoffVisual = false;
+                }
+                
                 int index = _activeInteractables.IndexOf(interactable);
                 if (index >= 0)
                 {
@@ -324,6 +417,9 @@ namespace  Interaction
             _pool.Release(obj);
         }
 
+        /// <summary>
+        /// Despawns all the rubbish and resets the pool
+        /// </summary>
         public void DespawnAll()
         {
             for (int i = _activeInteractables.Count - 1; i >= 0; i--)
@@ -333,8 +429,15 @@ namespace  Interaction
             }
 
             _activeInteractables.Clear();
+            _activeDropoffVisualCount = 0;
         }
 
+        /// <summary>
+        /// Returns the interactable component of the input object
+        /// </summary>
+        /// <param name="hitObject">Object to get comp of</param>
+        /// <param name="interactable">OUT inventory component</param>
+        /// <returns>bool - Was it successful</returns>
         public bool TryGetInteractable(GameObject hitObject, out Interactable interactable)
         {
             if (hitObject != null && hitObject.activeInHierarchy && _lookup.TryGetValue(hitObject, out interactable))
@@ -345,7 +448,55 @@ namespace  Interaction
             interactable = null;
             return false;
         }
+
+        /// <summary>
+        /// Returns the standard pool cap
+        /// </summary>
+        /// <returns>int</returns>
+        public int GetPoolCap() => maxRubbishCount;
         
+        /// <summary>
+        /// Returns the standard pool cap + drop off buffer
+        /// </summary>
+        /// <returns>int</returns>
+        public int GetAbsolutePoolCap() => maxRubbishCount + dropOffBuffer;
+
+        /// <summary>
+        /// Sets the pool cap
+        /// This SHOULD NOT be called during gameplay
+        /// </summary>
+        /// <param name="cap">New Cap</param>
+        /// <param name="despawnExcess">Should the excess over the new cap be despawned</param>
+        public void SetPoolCap(int cap, bool despawnExcess = true)
+        {
+            maxRubbishCount = Mathf.Clamp(cap, 16, 2048);
+            _prewarmSize = Mathf.RoundToInt(maxRubbishCount * 0.2f);
+
+            if (despawnExcess)
+            {
+                for (int i = 0; i < _activeInteractables.Count && (_activeInteractables.Count - _activeDropoffVisualCount) > maxRubbishCount; i++)
+                {
+                    Interactable candidate = _activeInteractables[i];
+                    if (!candidate.IsDropoffVisual && !candidate.IsBeingPulled)
+                    {
+                        Despawn(candidate.gameObject);
+                        i--;
+                    }
+                }
+                
+                int requriredPoolSize = maxRubbishCount + dropOffBuffer;
+                if (_pool == null || requriredPoolSize > _poolAllocatedSize)
+                {
+                    if (_activeInteractables.Count == 0)
+                    {
+                        _pool?.Dispose();
+                        CreatePool();
+                    }
+                }
+            }
+        }
+
         #endregion
+
     }
 }
