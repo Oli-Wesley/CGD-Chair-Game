@@ -13,8 +13,7 @@ namespace Interaction
     
         [Tooltip("The size of the drop off area")]
         public Vector3 zoneSize;
-
-
+        
         #region Events
 
         /// <summary>
@@ -30,8 +29,7 @@ namespace Interaction
         public static event Action<IDropoffPoint, int> OnDropOffPointExited;
 
         #endregion
-
-    
+        
         #region Interaction
 
         private void OnTriggerEnter(Collider other)

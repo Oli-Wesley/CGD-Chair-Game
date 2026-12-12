@@ -26,12 +26,12 @@ public class PlayerScoreManager : MonoBehaviour
     //INTERACTION MANAGER ON PLAYER
     private void OnEnable()
     {
-        InteractionManager.OnRubbishDroppedOff += HandleRubbishDroppedOff;
+        RubbishManager.OnRubbishDroppedOff += HandleRubbishDroppedOff;
     }
 
     private void OnDisable()
     {
-        InteractionManager.OnRubbishDroppedOff -= HandleRubbishDroppedOff;
+        RubbishManager.OnRubbishDroppedOff -= HandleRubbishDroppedOff;
     }
 
     public void RegisterPlayer(int playerID, int initialScore = 0)

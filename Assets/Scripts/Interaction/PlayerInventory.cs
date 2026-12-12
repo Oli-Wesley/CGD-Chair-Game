@@ -25,6 +25,7 @@ namespace Interaction
 
         private readonly Dictionary<RubbishType, int> _inventory = new Dictionary<RubbishType, int>();
 
+        private int _invPlayerID = -1;
         private int _rubbishPickedUp = 0;
         private int _rubbishDroppedOff = 0;
 
@@ -61,7 +62,6 @@ namespace Interaction
         }
 
         #endregion
-
         
         #region Public Getters
     
@@ -133,6 +133,12 @@ namespace Interaction
         /// <returns>int</returns>
         public int GetTotalRubbishDroppedOff() => _rubbishDroppedOff;
 
+        /// <summary>
+        /// Checks whether rubbish can be added to the inventory
+        /// </summary>
+        /// <param name="type">Type of rubbish to be queried</param>
+        /// <param name="amount">Amount of rubbish to be queried</param>
+        /// <returns>bool - Can it be added or not</returns>
         public bool CanAdd(RubbishType type, int amount = 1)
         {
             if (amount <= 0) return false;
@@ -152,6 +158,10 @@ namespace Interaction
             }
         }
 
+        /// <summary>
+        /// Checks if the inventory is full
+        /// </summary>
+        /// <returns>bool - Full or not</returns>
         public bool IsFull()
         {
             switch (capacityMode)
@@ -174,6 +184,15 @@ namespace Interaction
         
         #endregion
 
+        #region ID
+        // This can be removed but is here for now for support of existing features
+        
+        public int GetInventoryPlayerID() => _invPlayerID;
+
+        public void SetInventoryPlayerID(int id) => _invPlayerID = id;
+
+        #endregion
+        
         #region Inventory Manipulators
 
         /// <summary>

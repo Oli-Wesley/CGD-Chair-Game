@@ -9,7 +9,7 @@ using UnityEngine.Serialization;
 namespace Player{
 public class PlayerManager : MonoBehaviour
 {
-    public int  playerCount;
+    public int playerCount;
     public Color playerColor;
     private SceneInfo _sceneInfo;
     private CinemachineTargetGroup  _targetGroup = null;
@@ -23,7 +23,11 @@ public class PlayerManager : MonoBehaviour
         // spawn at the designated player start spawn points
         var target =  _sceneInfo.GetSpawnLocation(playerCount);
         Teleport(target.position, target.rotation);
-        gameObject.GetComponent<PlayerInventory>().ResetInventory();
+        
+        PlayerInventory playerInv = gameObject.GetComponent<PlayerInventory>();
+        playerInv?.ResetInventory();
+        playerInv?.SetInventoryPlayerID(playerCount);
+        
         gameObject.GetComponent<PlayerController>().reset();
         
         print("Spawned player (" + playerCount + ")");

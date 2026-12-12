@@ -46,6 +46,22 @@ public class RubbishManager : MonoBehaviour
     private int _prewarmSize;
 
     #endregion
+
+    #region Events
+
+    /// <summary>
+    /// Event called every time rubbish is added to the player inventory
+    /// Carries: RubbishType and PlayerInventory id
+    /// </summary>
+    public static event Action<RubbishType, int> OnRubbishCollected;
+
+    /// <summary>
+    /// Event called every time the player drops off rubbish
+    /// Carries: RubbishType and PlayerInventory id
+    /// </summary>
+    public static event Action<RubbishType, int> OnRubbishDroppedOff;
+    
+    #endregion
     
     #region Setup
 
@@ -149,6 +165,7 @@ public class RubbishManager : MonoBehaviour
             {
                 if(inventory.AddToInventory(rubbishType))
                 {
+                    OnRubbishCollected?.Invoke(rubbishType, inventory.GetInventoryPlayerID());
                     Despawn(item.gameObject);
                 }
                 else

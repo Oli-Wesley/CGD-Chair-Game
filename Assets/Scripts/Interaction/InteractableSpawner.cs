@@ -14,7 +14,7 @@ namespace Interaction
     }
     
     /*
-     * Note: This definitely needs to optimisation + could do with a custom editor.
+     * Note: could do with a custom editor.
      * These are things I will add once were past the alpha stage
      *
      * - Harry
