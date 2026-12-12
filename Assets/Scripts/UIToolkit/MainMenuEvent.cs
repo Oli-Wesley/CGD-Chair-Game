@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -5,40 +6,92 @@ public class MainMenuEvent : MonoBehaviour
 {
     private UIDocument _document;
 
-    private Button _button;
+    private Button _startButton;
+    private Button _settingsButton;
+    private Button _creditButton;
+    private Button _quitButton;
 
 
     private void Awake()
     {
+        //get UI Document
         _document = GetComponent<UIDocument>();
-        _button = _document.rootVisualElement.Q("StartButton") as Button;
-        _button.RegisterCallback<ClickEvent>(OnPlayGameClick);
-        _button.RegisterCallback<NavigationSubmitEvent>(OnPlayGameSubmit);
+
+
+        _startButton = _document.rootVisualElement.Q("StartButton") as Button;
+        _settingsButton = _document.rootVisualElement.Q("SettingButton") as Button;
+        _creditButton = _document.rootVisualElement.Q("CreditButton") as Button;
+        _quitButton = _document.rootVisualElement.Q("QuitButton") as Button;
+
+        Register(_startButton);
+        Register(_settingsButton);
+        Register(_creditButton);
+        Register(_quitButton);
+
 
     }
 
     private void Start()
     {
-        _button.Focus();
+        //focus on the button when start
+        _startButton.Focus();
     }
 
     private void OnDisable()
     {
-        _button.UnregisterCallback<ClickEvent>(OnPlayGameClick);
-        _button.UnregisterCallback<NavigationSubmitEvent>(OnPlayGameSubmit);
+        Unregister(_startButton);
+        Unregister(_settingsButton);
+        Unregister(_creditButton);
+        Unregister(_quitButton);
+
     }
 
 
-    private void OnPlayGameClick(ClickEvent evt)
+    private void OnButtonClick(ClickEvent evt)
     {
-        Debug.Log("Play Game Button Clicked");
+        //pass in the name of the event target that is casted as a button
+        ButtonSwitch((evt.currentTarget as Button).name);
     }
 
-    private void OnPlayGameSubmit(NavigationSubmitEvent evt)
+    private void OnButtonSubmit(NavigationSubmitEvent evt)
     {
-        Debug.Log("Play Game Button Submitted");
+        ButtonSwitch((evt.currentTarget as Button).name);
     }
 
+    private void Register(Button button)
+    {
+        button.RegisterCallback<ClickEvent>(OnButtonClick);
+        button.RegisterCallback<NavigationSubmitEvent>(OnButtonSubmit);
+    }
 
+    private void Unregister(Button button)
+    {
+        button.UnregisterCallback<ClickEvent>(OnButtonClick);
+        button.UnregisterCallback<NavigationSubmitEvent>(OnButtonSubmit);
+    }
+
+    //hand;es what happens after OnClick of a button
+    private void ButtonSwitch(string buttonName)
+    {
+      switch(buttonName)
+        {
+            case "StartButton":
+                Debug.Log("Start Game");
+
+                break;
+            case "SettingsButton":
+                Debug.Log("Open Settings");
+
+                break;
+            case "CreditButton":
+                Debug.Log("Open Credits");
+
+                break;
+            case "QuitButton":
+                Debug.Log("Quit Game");
+
+                break;
+        }
+    }
 
 }
