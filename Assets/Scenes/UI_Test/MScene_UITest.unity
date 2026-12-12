@@ -728,11 +728,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7932294164968996879, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
   m_PrefabInstance: {fileID: 323617435}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &323617437 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 544129443171779793, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
-  m_PrefabInstance: {fileID: 323617435}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &323617438 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 892465493839245817, guid: 8fd330fc85e7bf649a96b1653ae72912, type: 3}
@@ -775,6 +770,7 @@ Transform:
   m_Children:
   - {fileID: 1667229229}
   - {fileID: 354541065}
+  - {fileID: 718977182}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &354541064
@@ -1169,8 +1165,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ebd60b8618256746b10deec37b17d22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameStateManager
-  MainMenuUi: {fileID: 323617437}
-  PlayerSelectUi: {fileID: 0}
+  MainMenuUi: {fileID: 354541064}
+  PlayerSelectUi: {fileID: 718977181}
   PlayUi: {fileID: 576998016}
   PauseUi: {fileID: 0}
   GameOverUi: {fileID: 1913993151}
@@ -1308,6 +1304,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 712880502}
   m_Mesh: {fileID: -1184682775895618229, guid: f1cd6800d51724d4291ee22764292e86, type: 3}
+--- !u!1 &718977181
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 718977182}
+  - component: {fileID: 718977183}
+  m_Layer: 5
+  m_Name: 'JoinMenu '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &718977182
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 718977181}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 46.16605, y: 0, z: -37.85055}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 323761436}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &718977183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 718977181}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: fac25225845bda34994f9117e54a2b32, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: df5d4c002261908429451747302f7af3, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
 --- !u!1 &737037212
 GameObject:
   m_ObjectHideFlags: 0

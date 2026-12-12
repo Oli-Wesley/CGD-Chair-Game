@@ -12,7 +12,7 @@ public class MainMenuEvent : MonoBehaviour
     private Button _quitButton;
 
 
-    private void Awake()
+    private void OnEnable()
     {
         //get UI Document
         _document = GetComponent<UIDocument>();
@@ -77,7 +77,8 @@ public class MainMenuEvent : MonoBehaviour
         {
             case "StartButton":
                 Debug.Log("Start Game");
-
+                //direct logic call here, NEEDS CHANGE THE LOGIC HANDLE IN GAMESTATEMANAGER
+                GameStateManager.instance.changeToPlayerSelect();
                 break;
             case "SettingButton":
                 Debug.Log("Open Settings");
