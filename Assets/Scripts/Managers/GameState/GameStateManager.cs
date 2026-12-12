@@ -52,6 +52,7 @@ public class GameStateManager : MonoBehaviour
     [SerializeField] private PlayerScoreManager scoreManager;
     [SerializeField] private SceneLoader sceneLoader;
     [SerializeField] private TMP_Text sceneNameText;
+
     
 
     private void Awake()
@@ -243,7 +244,7 @@ public class GameStateManager : MonoBehaviour
 
     // PUBLIC FUNCTIONS
 
-    private void changeState(GameState newState)
+    public void changeState(GameState newState)
     {
         // PREVENT REDUNDANT CALLS IF ALREADY IN STATE OR TRANSITIONING TO IT
         if (currentState == newState || (_currentTransition != null && _targetState == newState))

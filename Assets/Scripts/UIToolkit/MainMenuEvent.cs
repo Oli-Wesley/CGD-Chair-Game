@@ -7,7 +7,7 @@ public class MainMenuEvent : MonoBehaviour
     private UIDocument _document;
 
     private Button _startButton;
-    private Button _settingsButton;
+    private Button _settingButton;
     private Button _creditButton;
     private Button _quitButton;
 
@@ -19,12 +19,12 @@ public class MainMenuEvent : MonoBehaviour
 
 
         _startButton = _document.rootVisualElement.Q("StartButton") as Button;
-        _settingsButton = _document.rootVisualElement.Q("SettingButton") as Button;
+        _settingButton = _document.rootVisualElement.Q("SettingButton") as Button;
         _creditButton = _document.rootVisualElement.Q("CreditButton") as Button;
         _quitButton = _document.rootVisualElement.Q("QuitButton") as Button;
 
         Register(_startButton);
-        Register(_settingsButton);
+        Register(_settingButton);
         Register(_creditButton);
         Register(_quitButton);
 
@@ -40,7 +40,7 @@ public class MainMenuEvent : MonoBehaviour
     private void OnDisable()
     {
         Unregister(_startButton);
-        Unregister(_settingsButton);
+        Unregister(_settingButton);
         Unregister(_creditButton);
         Unregister(_quitButton);
 
@@ -79,7 +79,7 @@ public class MainMenuEvent : MonoBehaviour
                 Debug.Log("Start Game");
 
                 break;
-            case "SettingsButton":
+            case "SettingButton":
                 Debug.Log("Open Settings");
 
                 break;
