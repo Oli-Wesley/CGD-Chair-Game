@@ -20,8 +20,12 @@ namespace Interaction
         [Tooltip("Arc height while flying into the grabber (0 = straight line)")]
         [SerializeField] private float arcHeight = 0.5f;
 
+        [Tooltip("The type of rubbish this grabber accepts. None = any")] 
+        [SerializeField] private RubbishType acceptedType = RubbishType.NONE;
+        
         [Tooltip("Optional point to suck items into (defaults to this Transform)")]
         [SerializeField] private Transform targetPoint;
+
 
         #region Events
 
@@ -36,9 +40,21 @@ namespace Interaction
         public float ConsumeDistanceSqr => consumeDistance * consumeDistance;
         public float PullSpeedMultiplier => pullSpeedMultiplier;
         public float ArcHeight => arcHeight;
-
+        
         #endregion
 
+        #region Getters 
+        
+        public RubbishType AcceptedType => acceptedType;
+
+        public bool CanAccept(RubbishType rubbishType)
+        {
+            return acceptedType == RubbishType.NONE || acceptedType == rubbishType;
+        }
+        
+        #endregion
+
+        
         #region Setup
 
         private void OnEnable()

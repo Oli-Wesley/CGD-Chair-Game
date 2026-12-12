@@ -145,7 +145,9 @@ namespace  Interaction
 
                 RubbishGrabber nearestGrabber = GetNearestGrabber(
                     item.transform.position,
-                    out float grabberDistSqr);
+                    rubbishType,
+                    out float grabberDistSqr
+                );
                 
                 bool useGrabber = nearestGrabber != null && (nearestPlayer == null || grabberDistSqr < playerDistSqr);
 
@@ -273,7 +275,7 @@ namespace  Interaction
             }
         }
 
-        private RubbishGrabber GetNearestGrabber(Vector3 itemPos, out float closestDistSqr)
+        private RubbishGrabber GetNearestGrabber(Vector3 itemPos, RubbishType rubbishType, out float closestDistSqr)
         {
             RubbishGrabber nearestGrabber = null;
             closestDistSqr = float.MaxValue;
@@ -282,6 +284,7 @@ namespace  Interaction
             {
                 RubbishGrabber grabber = _grabbers[i];
                 if (grabber == null || !grabber.isActiveAndEnabled) continue;
+                if (!grabber.CanAccept(rubbishType)) continue;
                 
                 Vector3 targetPos = grabber.TargetTransform.position;
                 float dx = targetPos.x - itemPos.x;
