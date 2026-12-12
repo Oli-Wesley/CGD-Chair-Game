@@ -107,6 +107,8 @@ public class RubbishManager : MonoBehaviour
                 continue;
             }
             
+            if (!item.CanBePickedUp) continue;
+            
             Transform nearestPlayer = GetNearestPlayer(
                 item.transform.position, 
                 radiusSqr, 
@@ -308,16 +310,16 @@ public class RubbishManager : MonoBehaviour
         
         _pool.Release(obj);
     }
-    
-    public bool TryGetInteractable(GameObject hitObject, out Interactable interactable)
-    {
-        if (hitObject != null && hitObject.activeInHierarchy && _lookup.TryGetValue(hitObject, out interactable))
-        {
-            return true;
-        }
 
-        interactable = null;
-        return false;
+    public void DespawnAll()
+    {
+        for (int i = _activeInteractables.Count - 1; i >= 0; i--)
+        {
+            Interactable interactable = _activeInteractables[i];
+            if (interactable != null && interactable.gameObject.activeSelf) _pool.Release(interactable.gameObject);
+        }
+        
+        _activeInteractables.Clear();
     }
 
     #endregion

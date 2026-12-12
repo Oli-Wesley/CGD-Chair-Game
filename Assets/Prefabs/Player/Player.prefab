@@ -5050,7 +5050,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7929707648328275021}
   - component: {fileID: 6131889745712514191}
-  - component: {fileID: 6476799376833506541}
   - component: {fileID: 4189354310768717887}
   - component: {fileID: 4034642311794924737}
   - component: {fileID: 1386320276847780536}
@@ -5095,29 +5094,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
   capacityMode: 0
   capacity: 50
---- !u!114 &6476799376833506541
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7912930263789273644}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 291429b45692f46dfb63304d76d0e50d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InteractionManager
-  debugMode: 1
-  playerTransform: {fileID: 1085705360260728098}
-  interactionRange: 3
-  interactionLayer:
-    serializedVersion: 2
-    m_Bits: 256
-  flySpeed: 20
-  arcHeight: 0.2
-  minCollectDistance: 1.5
-  maxRubbishCount: 50
-  dropOffRange: 3
 --- !u!114 &4189354310768717887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5188,7 +5164,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f30c7d264df34843bf3e8b614ecbb1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCollisionManager
-  interactionManager: {fileID: 6476799376833506541}
+  playerInventory: {fileID: 6131889745712514191}
   dropSpawner: {fileID: 8191028004403032896}
   removalAmount: 10
   hitCooldown: 1

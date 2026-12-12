@@ -70,11 +70,11 @@ namespace Interaction
         /// </summary>
         public void ResetInventory()
         {
-            foreach (var kvp in _inventory)
+            foreach (RubbishType type in Enum.GetValues(typeof(RubbishType)))
             {
-                _inventory[kvp.Key] = 0;
+                _inventory[type] = 0;
             }
-        
+            
             _rubbishPickedUp = 0;
             _rubbishDroppedOff = 0;
         }
@@ -237,6 +237,60 @@ namespace Interaction
 
             _inventory[rubbishType] = Mathf.Max(0, currentCount - amount);
             return true;
+        }
+
+        /// <summary>
+        /// Removes a random selection of rubbish from the inventory upto the amount specified
+        /// </summary>
+        /// <param name="amount">Amount to remove</param>
+        /// <returns>List of removed types</returns>
+        public List<RubbishType> RemoveRandomFromInventory(int amount = 1)
+        {
+            List<RubbishType> removedItems = new List<RubbishType>();
+            if (amount <= 0) return removedItems;
+            
+            // Get types present in inv
+            List<RubbishType> availableTypes = new List<RubbishType>();
+            foreach (RubbishType type in _inventory.Keys)
+            {
+                if (GetRubbishCountForType(type) > 0)
+                {
+                    availableTypes.Add(type);
+                }
+            }
+
+            if (availableTypes.Count == 0) return removedItems;
+            
+            int remainingToRemove = Mathf.Min(GetTotalRubbishCount(), amount);
+            
+            while (remainingToRemove > 0 && availableTypes.Count > 0)
+            {
+                int randomIndex = UnityEngine.Random.Range(0, availableTypes.Count);
+                RubbishType chosenType = availableTypes[randomIndex];
+                int availableCount = _inventory[chosenType];
+
+                int maxForThisStep = Mathf.Min(availableCount, remainingToRemove);
+                int removeCount = UnityEngine.Random.Range(1, maxForThisStep + 1);
+
+                if (RemoveFromInventory(chosenType, removeCount))
+                {
+                    remainingToRemove -= removeCount;
+
+                    for (int i = 0; i < removeCount; i++)
+                    {
+                        removedItems.Add(chosenType);
+                    }
+                }
+                
+                if (GetRubbishCountForType(chosenType) <= 0)
+                {
+                    int last = availableTypes.Count - 1;
+                    availableTypes[randomIndex] = availableTypes[last];
+                    availableTypes.RemoveAt(last);
+                }
+            }
+
+            return removedItems;
         }
 
         #endregion

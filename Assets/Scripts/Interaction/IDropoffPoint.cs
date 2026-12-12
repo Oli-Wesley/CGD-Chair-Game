@@ -84,9 +84,7 @@ namespace Interaction
         }
     
         #endregion
-
         
-        // Todo: Find a better way to do this?
         #region Debug Code
         // This is done the way it is below for alpha. Once we have a model, everything but the collider code can be removed
         public GameObject debugCube;
@@ -115,7 +113,6 @@ namespace Interaction
             if (renderer) renderer.sharedMaterial.SetColor("_Color", colour);
         }
         #endregion
-    
     }
 }
 

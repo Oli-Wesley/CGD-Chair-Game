@@ -96,14 +96,9 @@ namespace Player
             {
                 player.SpawnPlayer();
             }
-
-            //TODO: Move this to just sent a signal to the rubbish pool, jank fix for alpha 
-            var rubbish = GameObject.Find("@ RubbishParent").transform;
-            int count = 0;
-            while (rubbish.childCount != 0)
-            {
-                Destroy(rubbish.GetChild(count++).gameObject);
-            }
+            
+            RubbishManager.Instance?.DespawnAll();
+            
         }
 
         public void DeSpawnAllPlayers()

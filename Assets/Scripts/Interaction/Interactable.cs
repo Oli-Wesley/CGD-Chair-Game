@@ -25,6 +25,8 @@ namespace Interaction
         private RubbishType _activeType;
         private bool _hasActiveModel;
         
+        public bool CanBePickedUp { get; set; }
+        
         // Movement Flare Vars
         private bool _isBeingPulled;
         
@@ -84,12 +86,14 @@ namespace Interaction
             if (!_hasActiveModel && initialRubbishType != RubbishType.NONE)
             {
                 SetType(initialRubbishType);
+                CanBePickedUp = true;
             }
         }
         
         private void OnDisable()
         {
             ReleaseCurrentModel();
+            CanBePickedUp = false;
         }
         #endregion
 
@@ -102,6 +106,7 @@ namespace Interaction
                 killVolume.WillKill(KillVolume.Tags.KillRubbish))
             {
                 RubbishManager.Instance?.Despawn(gameObject);
+                CanBePickedUp = false;
             }
         }
 
@@ -114,6 +119,7 @@ namespace Interaction
             IsBeingPulled = false;
             PullProgress = 0f;
             transform.localScale = InitialScale;
+            CanBePickedUp = true;
             
             if (_rigidbody != null)
             {
@@ -125,6 +131,7 @@ namespace Interaction
 
         public void OnPoolDespawn()
         {
+            CanBePickedUp = false;
             IsBeingPulled = false;
             PullProgress = 0f;
             ReleaseCurrentModel();
@@ -195,6 +202,7 @@ namespace Interaction
             _activeModel = instance;
             _activeType = rubbishType;
             _hasActiveModel = true;
+            CanBePickedUp = true;
         }
         
         #endregion

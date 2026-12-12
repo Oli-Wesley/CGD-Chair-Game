@@ -88,19 +88,19 @@ namespace Interaction
         {
             if (minSpawnAmount > maxSpawnAmount)
             {
-                Debug.LogError($"[IInteractableSpawner ({gameObject.name})] Min spawn amount cannot be greater than max spawn amount");
+                Debug.LogError($"[InteractableSpawner ({gameObject.name})] Min spawn amount cannot be greater than max spawn amount");
                 return;
             }
 
             if (minSpawnRadius > maxSpawnRadius)
             {
-                Debug.LogError($"[IInteractableSpawner ({gameObject.name})] Min spawn radius cannot be greater than max spawn radius");
+                Debug.LogError($"[InteractableSpawner ({gameObject.name})] Min spawn radius cannot be greater than max spawn radius");
                 return;
             }
             
             if (minSpawnFrequency > maxSpawnFrequency)
             {
-                Debug.LogError($"[IInteractableSpawner ({gameObject.name})] Min spawn frequency cannot be greater than max spawn frequency");
+                Debug.LogError($"[InteractableSpawner ({gameObject.name})] Min spawn frequency cannot be greater than max spawn frequency");
                 return;
             }
 
@@ -110,7 +110,7 @@ namespace Interaction
             _rubbishManagerInstance = RubbishManager.Instance;
             if (_rubbishManagerInstance == null)
             {
-                Debug.LogError($"[IInteractableSpawner ({gameObject.name})] Could not find RubbishManager instance");
+                Debug.LogError($"[InteractableSpawner ({gameObject.name})] Could not find RubbishManager instance");
                 return;
             }
             
@@ -134,19 +134,18 @@ namespace Interaction
         /// Spawns all the rubbish in the list passed to it
         /// </summary>
         /// <param name="rubbishToSpawn">The list of rubbish to spawn</param>
+        /// <param name="delayInteractivity">Should it give the items a grace period before being picked up again</param>
         /// <returns>boolean - Was all the rubbish successfully spawned</returns>
-        public bool SpawnSpecificRubbish(List<GameObject> rubbishToSpawn)
+        public bool SpawnSpecificRubbish(List<RubbishType> rubbishTypeToSpawn, bool delayInteractivity = false)
         {
-            foreach (GameObject rubbish in rubbishToSpawn)
+            for (int i = 0; i < rubbishTypeToSpawn.Count; i++)
             {
-                if (rubbish.TryGetComponent<IInteractable>(out IInteractable interactable))
-                {
-                    SpawnSingleRubbish(interactable.rubbishType);
-                    Destroy(rubbish);
-                }
+                RubbishType rubbishType = rubbishTypeToSpawn[i];
+                SpawnSingleRubbish(rubbishType, delayInteractivity);
+                rubbishTypeToSpawn.RemoveAt(i);
             }
             
-            return rubbishToSpawn.Count <= 0;
+            return rubbishTypeToSpawn.Count <= 0;
         }
 
         /// <summary>
@@ -172,41 +171,7 @@ namespace Interaction
         {
             typeToSpawn = rubbishType;
         }
-
-        /// <summary>
-        /// Throws EXISTING rubbish objects (e.g. ones removed from a player's inventory) out of this
-        /// spawner using its shape settings. Objects keep their own RubbishType.
-        /// </summary>
-        /// <param name="objects">The objects to eject (usually from InteractionManager.RemoveFromInventory)</param>
-        public void EjectObjects(List<GameObject> objects)
-        {
-            if (objects == null) return;
-
-            foreach (GameObject obj in objects)
-            {
-                if (obj == null) continue;
-
-                Vector3 direction = GetSpawnDirection();
-                float distance = Random.Range(minSpawnRadius, maxSpawnRadius);
-                
-                obj.transform.SetPositionAndRotation(transform.position + direction * distance, Random.rotation);
-                obj.SetActive(true);
-
-                if (obj.TryGetComponent(out Rigidbody rb))
-                {
-                    // Clear any velocity left over from before it was picked up
-                    rb.linearVelocity = Vector3.zero;
-                    rb.angularVelocity = Vector3.zero;
-
-                    if (desiredSpawnShape == SpawnShape.CONE)
-                        rb.AddForce(direction * spawnForce, ForceMode.Impulse);
-                }
-
-                // It stays IN_INVENTORY (so nobody can grab it) until the delay passes
-                if (obj.TryGetComponent(out IInteractable interactable))
-                    StartCoroutine(MakePickupableAfterDelay(interactable, ejectPickupDelay));
-            }
-        }
+        
         #endregion
 
         #region Update Logic
@@ -238,7 +203,7 @@ namespace Interaction
             _nextSpawnTime = nextDelay;
         }
 
-        private void SpawnSingleRubbish(RubbishType rubbishType)
+        private void SpawnSingleRubbish(RubbishType rubbishType, bool delayInteractivity = false)
         {
             float distanceToSpawn = Random.Range(minSpawnRadius, maxSpawnRadius);
             Vector3 spawnPos = transform.position;
@@ -278,6 +243,13 @@ namespace Interaction
             if (_rubbishManagerInstance)
             {
                 GameObject obj = _rubbishManagerInstance.Spawn(spawnPos, Random.rotation, rubbishType);
+                Interactable interactable = obj.GetComponent<Interactable>();
+                if (delayInteractivity)
+                {
+                    interactable.CanBePickedUp = false;
+                    StartCoroutine(MakePickupableAfterDelay(interactable, ejectPickupDelay));
+                }
+                
                 
                 // Apply force to cones
                 if (desiredSpawnShape == SpawnShape.CONE)
@@ -328,10 +300,10 @@ namespace Interaction
             }
         }
 
-        private IEnumerator MakePickupableAfterDelay(IInteractable interactable, float delay)
+        private IEnumerator MakePickupableAfterDelay(Interactable interactable, float delay)
         {
             if (delay > 0f) yield return new WaitForSeconds(delay);
-            if (interactable != null) interactable.interactableState = InteractableState.IDLE;
+            if (interactable != null) interactable.CanBePickedUp = true;
         }
 
         #endregion

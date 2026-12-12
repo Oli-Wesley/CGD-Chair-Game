@@ -13,7 +13,7 @@ public class PlayerManager : MonoBehaviour
     public Color playerColor;
     private SceneInfo _sceneInfo;
     private CinemachineTargetGroup  _targetGroup = null;
-    private InteractionManager _interactionManager = null;
+    private PlayerInventory _playerInventory = null;
     private PlayerCollisionManager _playerCollisionManager = null;
     
     public void SpawnPlayer()
@@ -23,7 +23,7 @@ public class PlayerManager : MonoBehaviour
         // spawn at the designated player start spawn points
         var target =  _sceneInfo.GetSpawnLocation(playerCount);
         Teleport(target.position, target.rotation);
-        gameObject.GetComponent<InteractionManager>().resetInventory();
+        gameObject.GetComponent<PlayerInventory>().ResetInventory();
         gameObject.GetComponent<PlayerController>().reset();
         
         print("Spawned player (" + playerCount + ")");
@@ -105,23 +105,26 @@ public class PlayerManager : MonoBehaviour
             else input.DeactivateInput(); 
         }
 
-        if (TryGetComponent(out InteractionManager im)) im.enabled = active;
+        if (TryGetComponent(out PlayerInventory pi)) pi.enabled = active;
     }
 
     public int GetPlayerScore()
     {
-        //TODO: this will need changing when we refactor the interaction manager stuff. this is just a nice location to get all the information from the player for UI and the such.
-        //keep the function, but just replace how it finds the score.
-        if (!_interactionManager) _interactionManager = gameObject.GetComponent<InteractionManager>();
-        return _interactionManager.GetTotalRubbishDroppedOff();
+        // TODO: this will need changing when we refactor the interaction manager stuff.
+        // this is just a nice location to get all the information from the player for UI and the such.
+        // keep the function, but just replace how it finds the score.
+        if (!_playerInventory) _playerInventory = gameObject.GetComponent<PlayerInventory>();
+        return _playerInventory.GetTotalRubbishDroppedOff();
+
     }
 
     public int GetPlayerCarrying()
     {
-        //TODO: this will need changing when we refactor the interaction manager stuff. this is just a nice location to get all the information from the player for UI and the such.
-        //keep the function, but just replace how it finds the score.
-        if (!_interactionManager) _interactionManager = gameObject.GetComponent<InteractionManager>();
-        return _interactionManager.GetRubbishCount();
+        // TODO: this will need changing when we refactor the interaction manager stuff.
+        // this is just a nice location to get all the information from the player for UI and the such.
+        // keep the function, but just replace how it finds the score.
+        if (!_playerInventory) _playerInventory = gameObject.GetComponent<PlayerInventory>();
+        return _playerInventory.GetTotalRubbishCount();
     }
 }
 }
