@@ -13,6 +13,11 @@ MonoBehaviour:
   m_Name: WalkAbout
   m_EditorClassIdentifier: Assembly-CSharp::Game.NpcNavigation.NpcObjectiveSo
   _mode: 0
+  _speedMultiplier: 1
+  _minIdleDuration: 1
+  _maxIdleDuration: 3
+  _idleAnimation: {fileID: 7400000, guid: e780cef43dcb06e40985cba3a1a78990, type: 2}
+  _moveAnimation: {fileID: 7400000, guid: b06eebadb7e74034488dfd6711758056, type: 2}
   _wanderRadius: 20
-  _specificWaypoint: {x: 0, y: 0, z: 0}
+  _specificWaypoint: {fileID: 0}
   _waypoints: []

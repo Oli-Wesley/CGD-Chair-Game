@@ -46,9 +46,11 @@ namespace Game.NpcNavigation
         private EmotionMilestones _currentEmotion;
         private float _emotionTickTimer;
 
-        // per-NPC waypoint state so shared objective SOs dont overwrite details across NPCs
+        // per-NPC waypoint and idle wait state so shared objective SOs dont overwrite details across NPCs
         private WaypointSo _lastWaypoint;
         private int _currentWaypointIndex;
+        private float _idleTimerRemaining;
+        private bool _isWaitingAtDestination;
 
         // exposed public variables
         public NpcType NPCtype => _NPCtype;
@@ -88,6 +90,7 @@ namespace Game.NpcNavigation
         {
             TryFindWorldStateTracker();
             Debug.Log($"[{name}] Start -> WorldStateTracker found: {_worldStateTracker != null}, WorldEmotion: {(_worldStateTracker != null ? _worldStateTracker.WorldEmotion.ToString() : "none")}", this);
+
             EmotionMilestones startEmotion = _worldStateTracker != null
                 ? _worldStateTracker.WorldEmotion
                 : EmotionMilestones.Neutral;
@@ -120,7 +123,13 @@ namespace Game.NpcNavigation
             {
                 // pass current transform and the movement controller to TickObjective
                 // this is then handled by the objective SO - see NPCObjectiveSo
-                _activeObjective.TickObjective(transform, _movementController, ref _lastWaypoint, ref _currentWaypointIndex);
+                _activeObjective.TickObjective(
+                    transform,
+                    _movementController,
+                    ref _lastWaypoint,
+                    ref _currentWaypointIndex,
+                    ref _idleTimerRemaining,
+                    ref _isWaitingAtDestination);
             }
         }
 
@@ -135,13 +144,10 @@ namespace Game.NpcNavigation
         // ticks _emotionalState up or down toward _worldStateTracker.WorldEmotion
         private void UpdateEmotionMilestone()
         {
+            TryFindWorldStateTracker();
             if (_worldStateTracker == null)
             {
-                TryFindWorldStateTracker();
-                if (_worldStateTracker == null)
-                {
-                    return;
-                }
+                return;
             }
 
             // tick the timer based on the interval
@@ -152,11 +158,9 @@ namespace Game.NpcNavigation
             }
             _emotionTickTimer -= _emotionTickInterval;
 
-
             // move up or down toward the world's current emotion milestone, clamped between min and max
             float targetValue = (float)_worldStateTracker.WorldEmotion;
-            float nextValue = Mathf.MoveTowards(_emotionalState, targetValue, _emotionTickAmount);
-            _emotionalState = Mathf.Clamp(nextValue, _minEmotionalState, _maxEmotionalState);
+            _emotionalState = Mathf.Clamp(Mathf.MoveTowards(_emotionalState, targetValue, _emotionTickAmount), _minEmotionalState, _maxEmotionalState);
 
             // update personal milestone from the new _emotionalState float
             EmotionMilestones previousMilestone = _currentEmotion;
@@ -175,13 +179,12 @@ namespace Game.NpcNavigation
         private void ApplyMilestoneMood(EmotionMilestones milestone)
         {
             // keep an active temporary trigger mood until its timer expires
-            if (_moodTimer > 0f)
+            if (_moodTimer > 0f || _npcType == null)
             {
                 return;
             }
 
-            CoreMood mappedMood = MilestoneToCoreMood(milestone);
-            NpcMoodSo moodAsset = _npcType != null ? _npcType.GetMood(mappedMood) : null;
+            NpcMoodSo moodAsset = _npcType.GetMood(MilestoneToCoreMood(milestone));
             if (moodAsset != null)
             {
                 ApplyMoodAsset(moodAsset, isBaselineMood: true);
@@ -189,7 +192,7 @@ namespace Game.NpcNavigation
         }
 
         // maps an emotional milestone to its corresponding CoreMood slot
-        private CoreMood MilestoneToCoreMood(EmotionMilestones milestone)
+        private static CoreMood MilestoneToCoreMood(EmotionMilestones milestone)
         {
             switch (milestone)
             {
@@ -201,8 +204,6 @@ namespace Game.NpcNavigation
                     return CoreMood.Sad;
                 case EmotionMilestones.Happy:
                     return CoreMood.Happy;
-                case EmotionMilestones.Neutral:
-                    return CoreMood.Neutral;
                 default:
                     return CoreMood.Neutral;
             }
@@ -219,21 +220,29 @@ namespace Game.NpcNavigation
         }
 
         // retrieves the milestone from the float value - internal 
-        private EmotionMilestones GetMilestoneFromFloat(float value)
+        private static EmotionMilestones GetMilestoneFromFloat(float value)
         {
-            switch (true)
+            if (value >= (float)EmotionMilestones.Apocalpyse)
             {
-                case true when value >= (float)EmotionMilestones.Apocalpyse:
-                    return EmotionMilestones.Apocalpyse;
-                case true when value >= (float)EmotionMilestones.Angry:
-                    return EmotionMilestones.Angry;
-                case true when value >= (float)EmotionMilestones.Sad:
-                    return EmotionMilestones.Sad;
-                case true when value >= (float)EmotionMilestones.Neutral:
-                    return EmotionMilestones.Neutral;
-                default:
-                    return EmotionMilestones.Happy;
+                return EmotionMilestones.Apocalpyse;
             }
+
+            if (value >= (float)EmotionMilestones.Angry)
+            {
+                return EmotionMilestones.Angry;
+            }
+
+            if (value >= (float)EmotionMilestones.Sad)
+            {
+                return EmotionMilestones.Sad;
+            }
+
+            if (value >= (float)EmotionMilestones.Neutral)
+            {
+                return EmotionMilestones.Neutral;
+            }
+
+            return EmotionMilestones.Happy;
         }
 
         // overloaded function based on enum allowing scripts to force the mood change based on the enum
@@ -284,7 +293,7 @@ namespace Game.NpcNavigation
         {
             _activeMood = mood;
 
-            // neutral baseline has no timer; temporary trigger moods use Duration
+            // neutral baseline has no timer - temporary trigger moods use Duration
             _moodTimer = isBaselineMood ? 0f : Mathf.Max(0f, mood.Duration);
 
             Debug.Log($"[{name}] ApplyMoodAsset -> Mood: {mood.name}, Baseline: {isBaselineMood}, Material: {(mood.MoodMaterial != null ? mood.MoodMaterial.name : "NULL")}, Renderer: {(_targetRenderer != null ? _targetRenderer.name : "NULL")}", this);
@@ -332,7 +341,13 @@ namespace Game.NpcNavigation
             if (_activeObjective != null && (changed || forceEnterObjective))
             {
                 // see NPCObjectiveSo
-                _activeObjective.EnterObjective(transform, _movementController, ref _lastWaypoint, ref _currentWaypointIndex);
+                _activeObjective.EnterObjective(
+                    transform,
+                    _movementController,
+                    ref _lastWaypoint,
+                    ref _currentWaypointIndex,
+                    ref _idleTimerRemaining,
+                    ref _isWaitingAtDestination);
             }
         }
     }
