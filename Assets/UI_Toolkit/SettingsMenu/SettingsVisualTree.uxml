@@ -1,0 +1,13 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI_Toolkit/MainMenu/MainMenuStyle.uss?fileID=7433441132597879392&amp;guid=8340c04307bea2f4fbd4b052b16ee215&amp;type=3#MainMenuStyle"/>
+    <ui:VisualElement name="Container" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/External_Models/Meshes/Picnic%20Pack%20Assets/Textures/sidewalk.psd?fileID=2800000&amp;guid=350efd48a13cb4b42ae1917deac87f16&amp;type=3#sidewalk&quot;);">
+        <ui:VisualElement name="HeaderBar" style="flex-grow: 1; -unity-font-definition: url(&quot;project://database/Assets/UI_Toolkit/UnityThemes/LuckiestGuy-Regular.ttf?fileID=12800000&amp;guid=2d12612f0ca93414c8f1984495dc431d&amp;type=3#LuckiestGuy-Regular&quot;); align-self: auto; justify-content: space-around; -unity-text-align: upper-left; align-content: auto; align-items: flex-start; flex-direction: row; top: 11%; width: 100%;">
+            <ui:Label text="Settings" name="TitleLabel" enabled="true" style="transform-origin: center; position: relative; top: 0; font-size: 100%; align-content: auto;"/>
+            <ui:Label text="LT" name="LT" style="font-size: 60px;"/>
+            <ui:Label text="Setting" name="settings" style="font-size: 60px;"/>
+            <ui:Label text="Control" name="Controls" style="font-size: 60px;"/>
+            <ui:Label text="Display" name="DIsplay" style="font-size: 60px;"/>
+            <ui:Label text="RT" name="RT" style="font-size: 60px;"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
