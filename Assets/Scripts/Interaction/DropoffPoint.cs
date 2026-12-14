@@ -15,13 +15,34 @@ namespace Interaction
     
         [Tooltip("The size of the drop off area")]
         public Vector3 zoneSize;
+
+        [Header("Particles")]
+        
+        [Tooltip("Should this bin emit particles when an item is dropped off?")]
+        [SerializeField] private bool useParticles = true;
+        
+        [Tooltip("The particles to emit")]
+        [SerializeField] private ParticleSystem rubbishDropOffParticles;
+        
+        [Tooltip("Amount of particle emitters to have in the pool. (Recommend to leave at 2-4)")]
+        [SerializeField] [Range(0, 8)] private int rubbishDropOffParticleCount = 2;
+        
+        [Tooltip("The parent for the particle pool. (Auto created if null)")]
+        [SerializeField] private Transform rubbishDropOffParticleParent;
         
         [Header("Visual Flight Settings")]
+        [Tooltip("The speed items fly towards the bin")]
         [SerializeField] private float flySpeed = 12f;
+        
+        [Tooltip("Height of the arc that items take when flying towards the bin")]
         [SerializeField] private float arcHeight = 2f;
+        
+        [Tooltip("How high above the player should items spawn")]
         [SerializeField] private float spawnHeightOffset = 1.5f;
-        [SerializeField] private float arriveDistance = 0.25f
-            ;
+        
+        [Tooltip("Distance to the bin that they count as 'dropped off'")]
+        [SerializeField] [Min(0.15f)] private float arriveDistance = 0.25f;
+        
         [Tooltip("Scale multiplier when the item reaches the bin (0 = invisible, 1 = no shrinking)")]
         [SerializeField] [Range(0f, 1f)] private float minArriveScale = 0.2f;
         
@@ -74,6 +95,7 @@ namespace Interaction
             public float spawnTimer;
             public float timeInZone;
             public int pendingItemsInFlight;
+            public bool isPlayerInZone = true;
             public readonly List<FlyingItem> inFlight = new();
         }
 
@@ -81,7 +103,10 @@ namespace Interaction
 
         #region Variables
 
-        private readonly Dictionary<PlayerInventory, ActiveDropOff> _playersInZone = new();
+        private readonly Dictionary<PlayerInventory, ActiveDropOff> _playersInZone = new Dictionary<PlayerInventory, ActiveDropOff>();
+        private readonly List<PlayerInventory> _sessionToRemove = new List<PlayerInventory>();
+
+        private ParticlePool _dropOffParticlePool;
 
         #endregion
 
@@ -89,7 +114,22 @@ namespace Interaction
         
         private void Awake() => UpdateZoneSize();
         private void OnValidate() => UpdateZoneSize();
-        
+
+        private void Start()
+        {
+            if (!useParticles) return;
+            
+            if (rubbishDropOffParticleParent == null)
+            {
+                GameObject pool = new GameObject("!! ParticlePool");
+                pool.transform.SetParent(transform, false);
+                pool.transform.localPosition = new Vector3(0f, 1f, 0f);
+                
+                rubbishDropOffParticleParent = pool.transform;
+            }
+            _dropOffParticlePool = new ParticlePool(rubbishDropOffParticles, rubbishDropOffParticleCount, rubbishDropOffParticleParent);
+        }
+
         private void OnDisable()
         {
             foreach (var kvp in _playersInZone)
@@ -112,8 +152,14 @@ namespace Interaction
                 Debug.LogError("[DropoffPoint] PlayerInventory not found on player", other);
                 return;
             } 
-            OnDropOffPointEntered?.Invoke(this, playerInventory.GetInventoryPlayerID());
             
+            OnDropOffPointEntered?.Invoke(this, playerInventory.GetInventoryPlayerID());
+
+            if (_playersInZone.TryGetValue(playerInventory, out var existingSession))
+            {
+                existingSession.isPlayerInZone = true;
+                existingSession.playerTransform = other.transform;
+            }
 
             if (!_playersInZone.ContainsKey(playerInventory))
             {
@@ -123,6 +169,7 @@ namespace Interaction
                     playerTransform = other.transform,
                     spawnTimer = 0f,
                     timeInZone = 0f,
+                    isPlayerInZone = true
                 };
             }
         }
@@ -133,7 +180,10 @@ namespace Interaction
             
             if (other.TryGetComponent<PlayerInventory>(out var playerInventory))
             {
-                RemovePlayerFromZone(playerInventory);
+                if (_playersInZone.TryGetValue(playerInventory, out var session))
+                {
+                    session.isPlayerInZone = false;
+                }
                 OnDropOffPointExited?.Invoke(this, playerInventory.GetInventoryPlayerID());
             }
             else
@@ -153,19 +203,24 @@ namespace Interaction
             
             float arriveSqr = arriveDistance * arriveDistance;
             Vector3 binPos = transform.position;
+            _sessionToRemove.Clear();
 
             foreach (var kvp in _playersInZone)
             {
                 ActiveDropOff session = kvp.Value;
 
-                if (session.inventory == null || session.playerTransform == null)
+                if (session.inventory == null || (session.isPlayerInZone && session.playerTransform == null))
                 {
                     CancelActiveVisual(session);
+                    _sessionToRemove.Add(kvp.Key);
                     continue;
                 }
 
                 int totalInInventory = session.inventory.GetRubbishCountForType(acceptedType);
-                int availableToLaunch = totalInInventory - session.pendingItemsInFlight;
+
+                int availableToLaunch = session.isPlayerInZone
+                    ? totalInInventory - session.pendingItemsInFlight
+                    : 0;
                 
                 // Count time in zone
                 if (availableToLaunch > 0 || session.inFlight.Count > 0)
@@ -176,6 +231,7 @@ namespace Interaction
                 {
                     session.timeInZone = 0f;
                     session.spawnTimer = 0f;
+                    if (!session.isPlayerInZone) _sessionToRemove.Add(kvp.Key);
                     continue;
                 }
                 
@@ -197,6 +253,7 @@ namespace Interaction
                 // Update current flying
                 float currentFlySpeed = flySpeed * Mathf.Lerp(1f, 1.5f, rampT);
 
+                bool itemCompletedThisFrame = false;
                 for (int i = session.inFlight.Count - 1; i >= 0; i--)
                 {
                     FlyingItem flight = session.inFlight[i];
@@ -204,6 +261,7 @@ namespace Interaction
                     {
                         session.pendingItemsInFlight = Mathf.Max(0, session.pendingItemsInFlight - flight.itemCount);
                         session.inFlight.RemoveAt(i);
+                        itemCompletedThisFrame = true;
                         continue;
                     }
 
@@ -228,6 +286,7 @@ namespace Interaction
                         RubbishManager.Instance?.Despawn(flight.visual);
                         session.pendingItemsInFlight = Mathf.Max(0, session.pendingItemsInFlight - flight.itemCount);
                         session.inFlight.RemoveAt(i);
+                        itemCompletedThisFrame = true;
 
                         if (session.inventory.DropOffItem(acceptedType, flight.itemCount))
                         {
@@ -239,8 +298,21 @@ namespace Interaction
                         }
                     }
                 }
-                
 
+                if (itemCompletedThisFrame && session.inFlight.Count == 0 && availableToLaunch <= 0 && useParticles)
+                {
+                    _dropOffParticlePool.Play(rubbishDropOffParticleParent.position);
+                }
+
+                if (!session.isPlayerInZone && session.inFlight.Count == 0)
+                {
+                    _sessionToRemove.Add(kvp.Key);
+                }
+            }
+
+            for (int i = 0; i < _sessionToRemove.Count; i++)
+            {
+                _playersInZone.Remove(_sessionToRemove[i]);
             }
         }
 
@@ -283,15 +355,6 @@ namespace Interaction
                 progress = 0f,
                 itemCount = batchSize
             });
-        }
-
-        private void RemovePlayerFromZone(PlayerInventory inventory)
-        {
-            if (_playersInZone.TryGetValue(inventory, out var session))
-            {
-                CancelActiveVisual(session);
-                _playersInZone.Remove(inventory);
-            }
         }
         
         private void CancelActiveVisual(ActiveDropOff session)

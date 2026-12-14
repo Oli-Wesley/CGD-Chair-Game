@@ -190,7 +190,7 @@ namespace Interaction
             int numberToSpawn = Random.Range(minSpawnAmount, maxSpawnAmount);
 
             if (maxAllowedToSpawn != -1) 
-                numberToSpawn = Mathf.Min(numberToSpawn, maxAllowedToSpawn);
+                numberToSpawn = Mathf.Min(numberToSpawn, maxAllowedToSpawn - _spawnedCount);
 
 
             for (int i = 0; i < numberToSpawn; i++)
