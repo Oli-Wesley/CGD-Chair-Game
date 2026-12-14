@@ -17,12 +17,14 @@ public class PlayerColourHelper : MonoBehaviour
    [Header("the colour customizer components on other player Objects")]
    [SerializeField] private ChairColorCustomiser _chairColor;
    [SerializeField] private BeanColor _beanColor;
-   
+   [SerializeField] private List<Renderer> _ignoredRenderers = new List<Renderer>();
+
    private List<Renderer> _playerRenderers = new List<Renderer>();
    private List<Material> _materialBuffer = new List<Material>();
    private static readonly int MainColorProperty = Shader.PropertyToID("_MainColor");
    private MaterialPropertyBlock _mpb;
    private bool _isTransparent;
+
    
    // Setters and getters
    public Color BeanColor
@@ -81,7 +83,10 @@ public class PlayerColourHelper : MonoBehaviour
          // dont pulse worldUI
          if (rend.transform.tag == "WorldUI")
             continue;
-          _playerRenderers.Add(rend); 
+         // skip explicitly ignored renderers
+         if (_ignoredRenderers.Contains(rend))
+            continue;
+         _playerRenderers.Add(rend); 
       }
       UpdateColors();
       UpdateOpacity();
@@ -145,6 +150,8 @@ public class PlayerColourHelper : MonoBehaviour
       // set opacity on all materials connected to the player.
       foreach (var rend in _playerRenderers)
       {
+         if (rend == null || _ignoredRenderers.Contains(rend))
+            continue;
          rend.GetMaterials(_materialBuffer);
          foreach (var material in _materialBuffer)
          {

@@ -17,5 +17,5 @@ MonoBehaviour:
   _duration: 5
   _speedMultiplier: 2
   _moodMaterial: {fileID: 2100000, guid: be5ce46f18bb0274da2e05ee7f3c63ce, type: 2}
-  _linkedObjective: {fileID: 11400000, guid: abc1eff13ff73604aa3f9e288c3e077f, type: 2}
+  _linkedObjective: {fileID: 11400000, guid: 6d9101fe5c1807e42b4e41f63ae4010f, type: 2}
   _additionalAllowedAreas: 48
