@@ -19,7 +19,8 @@ namespace Interaction
             new Dictionary<RubbishType, Queue<GameObject>>();
         
         private static Transform _poolRoot;
-
+        private const int MAX_POOL_PER_TYPE = 16;
+        
         private Rigidbody _rigidbody;
         private GameObject _activeModel;
         private RubbishType _activeType;
@@ -147,17 +148,24 @@ namespace Interaction
         private void ReleaseCurrentModel()
         {
             if (!_hasActiveModel || _activeModel == null) return;
-            
-            _activeModel.SetActive(false);
-            _activeModel.transform.SetParent(_poolRoot, false);
-            
+
             if (!_modelPools.TryGetValue(_activeType, out Queue<GameObject> queue))
             {
                 queue = new Queue<GameObject>();
                 _modelPools[_activeType] = queue;
             }
 
-            queue.Enqueue(_activeModel);
+            if (queue.Count >= MAX_POOL_PER_TYPE)
+            {
+                Destroy(_activeModel);
+            }
+            else
+            {
+                _activeModel.SetActive(false);
+                _activeModel.transform.SetParent(_poolRoot, false);
+                queue.Enqueue(_activeModel);
+            }
+            
             _activeModel = null;
             _activeType = RubbishType.NONE;
             _hasActiveModel = false;
