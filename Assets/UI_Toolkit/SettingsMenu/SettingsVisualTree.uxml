@@ -9,5 +9,19 @@
             <ui:Label text="Display" name="Display" class="tab" style="font-size: 60px;"/>
             <ui:Label text="RT" name="RT" class="prompt" style="font-size: 60px;"/>
         </ui:VisualElement>
+        <ui:VisualElement name="SettingPage" class="panel" style="flex-grow: 1; margin-bottom: 25px;">
+            <ui:VisualElement name="MasterRow" class="setting-row" style="flex-grow: 1; justify-content: center;">
+                <ui:SliderInt label="Master" value="42" high-value="100" name="Master" style="-unity-font-definition: url(&quot;project://database/Assets/UI_Toolkit/UnityThemes/LuckiestGuy-Regular.ttf?fileID=12800000&amp;guid=2d12612f0ca93414c8f1984495dc431d&amp;type=3#LuckiestGuy-Regular&quot;); font-size: 29px;"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="MusicRow" class="setting-row" style="flex-grow: 1; justify-content: center;">
+                <ui:SliderInt label="Music" value="42" high-value="100" name="Music" style="-unity-font-definition: url(&quot;project://database/Assets/UI_Toolkit/UnityThemes/LuckiestGuy-Regular.ttf?fileID=12800000&amp;guid=2d12612f0ca93414c8f1984495dc431d&amp;type=3#LuckiestGuy-Regular&quot;); font-size: 29px;"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="EffectsRow" class="setting-row" style="flex-grow: 1; justify-content: center;">
+                <ui:SliderInt label="Effects" value="42" high-value="100" name="Effects" style="-unity-font-definition: url(&quot;project://database/Assets/UI_Toolkit/UnityThemes/LuckiestGuy-Regular.ttf?fileID=12800000&amp;guid=2d12612f0ca93414c8f1984495dc431d&amp;type=3#LuckiestGuy-Regular&quot;); font-size: 29px;"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="RumbleRow" class="setting-row" style="flex-grow: 1; justify-content: center;">
+                <ui:Toggle label="Rumble" name="Rumble" class="row-label" style="-unity-font-definition: url(&quot;project://database/Assets/UI_Toolkit/UnityThemes/LuckiestGuy-Regular.ttf?fileID=12800000&amp;guid=2d12612f0ca93414c8f1984495dc431d&amp;type=3#LuckiestGuy-Regular&quot;);"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

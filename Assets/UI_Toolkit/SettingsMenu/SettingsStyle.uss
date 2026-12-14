@@ -42,7 +42,51 @@ VisualElement {
     border-radius: 40px;
 }
 
-.tab--active {
+.tab-active {
     background-color: rgb(229, 175, 79);
     color: rgb(255, 244, 224);
+}
+
+.panel {
+    width: 75%;
+    margin-top: 35px;
+    padding: 35px 30px 50px 30px;
+    background-color: rgb(255, 244, 224);
+    border-width: 9px;
+    border-color: rgb(0, 0, 0);
+    border-radius: 75px;
+    align-self: center;
+    margin-left: 0;
+}
+
+.setting-row {
+    padding: 0 25px 0 40px;
+    border-width: 9px;
+    border-color: rgb(0, 0, 0);
+    border-radius: 40px;
+    flex-shrink: initial;
+    flex-grow: initial;
+    width: 99%;
+    height: 20%;
+    min-height: auto;
+    padding-top: 40px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+    padding-bottom: 40px;
+}
+
+.setting-row:focus {
+    background-color: rgb(255, 233, 168);
+    scale: 1.03 1.03;
+}
+
+.setting-row-editing,
+.setting-row-editing:focus {
+    background-color: rgb(255, 216, 77);
+    border-color: rgb(43, 30, 38);
+    scale: 1.05 1.05;
+}
+
+.row-label {
+    font-size: 30px;
 }
