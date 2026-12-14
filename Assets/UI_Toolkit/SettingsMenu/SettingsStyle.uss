@@ -1,1 +1,48 @@
-VisualElement {}
+VisualElement {
+}
+
+.settings-root {
+    flex-grow: 1;
+    -unity-font-definition: url("project://database/Assets/UI_Toolkit/UnityThemes/LuckiestGuy-Regular.ttf?fileID=12800000&guid=2d12612f0ca93414c8f1984495dc431d&type=3#LuckiestGuy-Regular");
+}
+
+.header-bar {
+    flex-direction: row;
+    align-items: center;
+}
+
+.title {
+    font-size: 80px;
+    color: rgb(255, 244, 224);
+    -unity-text-outline-width: 3px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+    text-shadow: 4px 4px 0 rgb(0, 0, 0);
+    margin-right: 16px;
+}
+
+.prompt {
+    font-size: 20px;
+    padding: 4px 14px;
+    margin: 0 6px;
+    background-color: rgb(255, 244, 224);
+    border-width: 4px;
+    border-color: rgb(0, 0, 0);
+    border-radius: 12px;
+    border-top-right-radius: 60px;
+    border-top-left-radius: 60px;
+}
+
+.tab {
+    font-size: 24px;
+    padding: 10px 32px;
+    margin: 0 6px;
+    background-color: rgb(255, 244, 224);
+    border-width: 7px;
+    border-color: rgb(0, 0, 0);
+    border-radius: 40px;
+}
+
+.tab--active {
+    background-color: rgb(229, 175, 79);
+    color: rgb(255, 244, 224);
+}
