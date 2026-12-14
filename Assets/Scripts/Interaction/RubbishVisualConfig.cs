@@ -1,6 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
 using InteractionTypes;
-using System.Collections.Generic;
 
 namespace Interaction
 {

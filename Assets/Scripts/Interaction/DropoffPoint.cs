@@ -1,8 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using InteractionTypes;
-using System.Collections.Generic;
-using Player;
 
 namespace Interaction
 {
@@ -231,7 +230,10 @@ namespace Interaction
                 {
                     session.timeInZone = 0f;
                     session.spawnTimer = 0f;
-                    if (!session.isPlayerInZone) _sessionToRemove.Add(kvp.Key);
+                    if (!session.isPlayerInZone)
+                    {
+                        _sessionToRemove.Add(kvp.Key);
+                    }
                     continue;
                 }
                 

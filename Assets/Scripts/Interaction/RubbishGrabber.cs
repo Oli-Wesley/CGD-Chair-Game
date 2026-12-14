@@ -1,6 +1,7 @@
+using System;
 using UnityEngine;
 using InteractionTypes;
-using System;
+
 
 namespace Interaction
 {

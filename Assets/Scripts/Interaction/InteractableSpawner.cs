@@ -1,8 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
-using InteractionTypes;
 using UnityEngine;
 using Random = UnityEngine.Random;
+using InteractionTypes;
 
 namespace Interaction
 {
@@ -12,13 +12,6 @@ namespace Interaction
         CUBE,
         SPHERE
     }
-    
-    /*
-     * Note: could do with a custom editor.
-     * These are things I will add once were past the alpha stage
-     *
-     * - Harry
-     */
     
     public class InteractableSpawner : MonoBehaviour
     {
@@ -104,8 +97,14 @@ namespace Interaction
                 return;
             }
 
-            if (startOnAwake) _isSpawning = true;
-            else _isSpawning = false;
+            if (startOnAwake)
+            {
+                _isSpawning = true;
+            }
+            else
+            {
+                _isSpawning = false;
+            }
             
             _rubbishManagerInstance = RubbishManager.Instance;
             if (_rubbishManagerInstance == null)
@@ -181,16 +180,24 @@ namespace Interaction
             if (!_isSpawning) return;
             if (maxAllowedToSpawn != -1 && (_spawnedCount >= maxAllowedToSpawn)) return;
 
-            if (_nextSpawnTime <= 0.0f) SpawnRubbish();
-            else _nextSpawnTime -= Time.deltaTime;
+            if (_nextSpawnTime <= 0.0f)
+            {
+                SpawnRubbish();
+            }
+            else
+            {
+                _nextSpawnTime -= Time.deltaTime;
+            }
         }
         
         private void SpawnRubbish()
         {
             int numberToSpawn = Random.Range(minSpawnAmount, maxSpawnAmount);
 
-            if (maxAllowedToSpawn != -1) 
+            if (maxAllowedToSpawn != -1)
+            {
                 numberToSpawn = Mathf.Min(numberToSpawn, maxAllowedToSpawn - _spawnedCount);
+            }
 
 
             for (int i = 0; i < numberToSpawn; i++)
@@ -258,8 +265,11 @@ namespace Interaction
                     if (rb != null)
                         rb.AddForce(Vector3.forward * spawnForce, ForceMode.Impulse);
                 }
-                
-                if (maxAllowedToSpawn != -1) _spawnedCount++;
+
+                if (maxAllowedToSpawn != -1)
+                {
+                    _spawnedCount++;
+                }
             }
         }
         
@@ -302,8 +312,15 @@ namespace Interaction
 
         private IEnumerator MakePickupableAfterDelay(Interactable interactable, float delay)
         {
-            if (delay > 0f) yield return new WaitForSeconds(delay);
-            if (interactable != null) interactable.CanBePickedUp = true;
+            if (delay > 0f)
+            {
+                yield return new WaitForSeconds(delay);
+            }
+
+            if (interactable != null)
+            {
+                interactable.CanBePickedUp = true;
+            }
         }
 
         #endregion

@@ -1,7 +1,6 @@
-using System;
-using InteractionTypes;
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
+using InteractionTypes;
 
 namespace Interaction
 {
@@ -104,7 +103,7 @@ namespace Interaction
         private void OnTriggerEnter(Collider other)
         { 
             // Kill Volume
-            if (other.TryGetComponent<KillVolume>(out var killVolume) &&
+            if (other.TryGetComponent<KillVolume>(out var killVolume) && 
                 killVolume.WillKill(KillVolume.Tags.KillRubbish))
             {
                 RubbishManager.Instance?.Despawn(gameObject);
@@ -177,7 +176,9 @@ namespace Interaction
             {
                 GameObject pooled = queue.Dequeue();
                 if (pooled != null)
+                {
                     return pooled;
+                }
             }
 
             return Instantiate(prefab, _poolRoot);

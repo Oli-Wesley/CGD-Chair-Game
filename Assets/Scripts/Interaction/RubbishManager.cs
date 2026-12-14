@@ -1,9 +1,7 @@
-using System;
 using System.Collections.Generic;
-using Interaction;
-using InteractionTypes;
 using UnityEngine;
 using UnityEngine.Pool;
+using InteractionTypes;
 
 namespace  Interaction
 {
@@ -20,7 +18,7 @@ namespace  Interaction
 
         [Tooltip("Y Level at which interactables get killed")] 
         [SerializeField] private float killY = -10f;
-
+        
         
         [Header("Player Interaction Settings (Pickup)")]
         [Tooltip("The distance to the player interactables are acted upon")]
@@ -94,7 +92,10 @@ namespace  Interaction
             // Auto-Register Grabbers
             foreach (var grabber in FindObjectsByType<RubbishGrabber>(FindObjectsSortMode.None))
             {
-                if (grabber.isActiveAndEnabled) RegisterGrabber(grabber);
+                if (grabber.isActiveAndEnabled)
+                {
+                    RegisterGrabber(grabber);
+                }
             }
         }
 
@@ -416,7 +417,10 @@ namespace  Interaction
         /// <param name="grabber">Grabber to unregister</param>
         public void UnregisterGrabber(RubbishGrabber grabber)
         {
-            if (grabber != null) _grabbers.Remove(grabber);
+            if (grabber != null)
+            {
+                _grabbers.Remove(grabber);
+            }
         }
         
         /// <summary>
@@ -458,7 +462,10 @@ namespace  Interaction
             if (_lookup.TryGetValue(obj, out var interactable))
             {
                 interactable.IsDropoffVisual = isDropoffVisual;
-                if (isDropoffVisual) _activeDropoffVisualCount++;
+                if (isDropoffVisual)
+                {
+                    _activeDropoffVisualCount++;
+                }
 
                 interactable.SetType(type);
                 _activeInteractables.Add(interactable);
@@ -503,7 +510,10 @@ namespace  Interaction
             for (int i = _activeInteractables.Count - 1; i >= 0; i--)
             {
                 Interactable interactable = _activeInteractables[i];
-                if (interactable != null && interactable.gameObject.activeSelf) _pool.Release(interactable.gameObject);
+                if (interactable != null && interactable.gameObject.activeSelf)
+                {
+                    _pool.Release(interactable.gameObject);
+                }
             }
 
             _activeInteractables.Clear();

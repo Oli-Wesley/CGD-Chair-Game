@@ -1,6 +1,6 @@
 using System;
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 using InteractionTypes;
 
 namespace Interaction
@@ -56,19 +56,25 @@ namespace Interaction
         {
             // Fallback
             if (RubbishManager.Instance != null)
+            {
                 RubbishManager.Instance.RegisterPlayer(transform, this);
+            }
         }
         
         private void OnEnable()
         {
-            if (RubbishManager.Instance != null) 
+            if (RubbishManager.Instance != null)
+            {
                 RubbishManager.Instance.RegisterPlayer(transform, this);
+            }
         }
 
         private void OnDisable()
         {
-            if (RubbishManager.Instance != null) 
+            if (RubbishManager.Instance != null)
+            {
                 RubbishManager.Instance.UnregisterPlayer(transform);
+            }
         }
 
         #endregion
@@ -151,7 +157,10 @@ namespace Interaction
         /// <returns>bool - Can it be added or not</returns>
         public bool CanAdd(RubbishType type, int amount = 1)
         {
-            if (amount <= 0) return false;
+            if (amount <= 0)
+            {
+                return false;
+            }
 
             switch (capacityMode)
             {
@@ -182,7 +191,10 @@ namespace Interaction
                 case InventoryCapacityMode.PerItemType:
                     foreach (var kvp in _inventory)
                     {
-                        if (kvp.Value < capacity) return false;
+                        if (kvp.Value < capacity)
+                        {
+                            return false;
+                        }
                     }
                     return true;
                 
@@ -213,7 +225,11 @@ namespace Interaction
         /// <returns>bool - Did it successfully add all</returns>
         public bool AddToInventory(RubbishType rubbishType, int amount = 1)
         {
-            if (amount <= 0) return false;
+            if (amount <= 0)
+            {
+                return false;
+            }
+            
             _inventory.TryGetValue(rubbishType, out int currentCount);
 
             switch (capacityMode)
@@ -233,7 +249,10 @@ namespace Interaction
                 case InventoryCapacityMode.PerItemType:
                 {
                     int spaceLeft = Mathf.Max(0, capacity - currentCount);
-                    if (spaceLeft <= 0) return false;
+                    if (spaceLeft <= 0)
+                    {
+                        return false;
+                    }
                 
                     int amtToAdd = Mathf.Min(spaceLeft, amount);
                     _inventory[rubbishType] = currentCount + amtToAdd;
@@ -262,10 +281,15 @@ namespace Interaction
         /// <returns>bool - Did it successfully remove all</returns>
         public bool RemoveFromInventory(RubbishType rubbishType, int amount = 1)
         {
-            if (amount <= 0) return false;
-            
-            if (!_inventory.TryGetValue(rubbishType, out int currentCount) || currentCount <= 0)
+            if (amount <= 0)
+            {
                 return false;
+            }
+
+            if (!_inventory.TryGetValue(rubbishType, out int currentCount) || currentCount <= 0)
+            {
+                return false;
+            }
 
             _inventory[rubbishType] = Mathf.Max(0, currentCount - amount);
             return true;
@@ -279,7 +303,10 @@ namespace Interaction
         public List<RubbishType> RemoveRandomFromInventory(int amount = 1)
         {
             List<RubbishType> removedItems = new List<RubbishType>();
-            if (amount <= 0) return removedItems;
+            if (amount <= 0)
+            {
+                return removedItems;
+            }
             
             // Get types present in inv
             List<RubbishType> availableTypes = new List<RubbishType>();
@@ -291,7 +318,10 @@ namespace Interaction
                 }
             }
 
-            if (availableTypes.Count == 0) return removedItems;
+            if (availableTypes.Count == 0)
+            {
+                return removedItems;
+            }
             
             int remainingToRemove = Mathf.Min(GetTotalRubbishCount(), amount);
             
@@ -327,7 +357,11 @@ namespace Interaction
 
         public bool DropOffItem(RubbishType rubbishType, int amount = 1)
         {
-            if (!RemoveFromInventory(rubbishType, amount)) return false;
+            if (!RemoveFromInventory(rubbishType, amount))
+            {
+                return false;
+            }
+            
             _rubbishDroppedOff += amount;
             return true;
         }
