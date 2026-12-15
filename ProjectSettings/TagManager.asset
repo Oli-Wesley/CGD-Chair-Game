@@ -3,7 +3,11 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - Interaction
+  - DropOff
+  - NPC
+  - WorldUI
   layers:
   - Default
   - TransparentFX
@@ -16,7 +20,7 @@ TagManager:
   - Interaction
   - DropOff
   - 
-  - 
+  - NPC
   - 
   - 
   - 

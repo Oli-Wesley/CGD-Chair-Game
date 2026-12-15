@@ -6,11 +6,11 @@ using UnityEngine;
 public class PlayerCollisionManager : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("This player's InteractionManager (auto-found on this object if left empty)")]
-    [SerializeField] private InteractionManager interactionManager;
+    [Tooltip("This player's inventory (auto-found on this object if left empty)")]
+    [SerializeField] private PlayerInventory playerInventory;
 
     [Tooltip("Spawner used to throw rubbish out of this player (auto-found in children if left empty)")]
-    [SerializeField] private IInteractableSpawner dropSpawner;
+    [SerializeField] private InteractableSpawner dropSpawner;
     
     [Header("Settings")]
     [Tooltip("How much rubbish this player drops when hit")]
@@ -29,20 +29,24 @@ public class PlayerCollisionManager : MonoBehaviour
     private ParticlePool _dashColPool;
     
     private float _lastHitTime = -999f;
+    
+    private PlayerManager playerManager;
 
     private void Awake()
     {
-        if (!interactionManager) interactionManager = GetComponent<InteractionManager>();
-        if (!dropSpawner) dropSpawner = GetComponentInChildren<IInteractableSpawner>();
+        if (!playerInventory) playerInventory = GetComponent<PlayerInventory>();
+        if (!dropSpawner) dropSpawner = GetComponentInChildren<InteractableSpawner>();
 
-        if (!interactionManager) Debug.LogError($"[PlayerCollisionManager ({name})] No InteractionManager found");
-        if (!dropSpawner) Debug.LogError($"[PlayerCollisionManager ({name})] No IInteractableSpawner found");
+        if (!playerInventory) Debug.LogError($"[PlayerCollisionManager ({name})] No PlayerInventory found");
+        if (!dropSpawner) Debug.LogError($"[PlayerCollisionManager ({name})] No InteractableSpawner found");
+        if (!playerManager) playerManager = GetComponent<PlayerManager>();
     }
 
     private void Start()
     {
-        _slowColPool = new ParticlePool(slowCollisionParticlesPrefab, poolSize);
-        _dashColPool = new ParticlePool(dashCollisionParticlesPrefab, poolSize);
+        var poolTransform = GameObject.Find("@ ParticlePool");
+        _slowColPool = new ParticlePool(slowCollisionParticlesPrefab, poolSize, poolTransform);
+        _dashColPool = new ParticlePool(dashCollisionParticlesPrefab, poolSize, poolTransform);
     }
     
     private void OnDestroy()
@@ -61,8 +65,9 @@ public class PlayerCollisionManager : MonoBehaviour
         _slowColPool.Play(hitPos);
         
         if (Time.time - _lastHitTime < hitCooldown) return;
+
         
-        if (!interactionManager || !dropSpawner) return;
+        if (!playerInventory || !dropSpawner) return;
         
         // only drop things if the other player is dashing.
         if (!other.gameObject.GetComponent<PlayerController>().isDashing()) return;
@@ -75,12 +80,26 @@ public class PlayerCollisionManager : MonoBehaviour
         ThrowItems(removalAmount);
 
     }
+    
+    // Collider kill volume
+    private void OnTriggerEnter(Collider collider)
+    {
+        var killVolume = collider.gameObject.GetComponent<KillVolume>();
+        // If other Trigger is Kill volume
+        if (killVolume){
+            if (!killVolume.WillKill(KillVolume.Tags.KillPlayer)) return;
+            // throw it all (if the kill volume says so)!
+            if (killVolume.WillMakePlayerDropItems())
+                ThrowItems(playerManager.GetPlayerCarrying());
+            // respawn player with invulnerability. 
+            playerManager.RespawnPlayer(true);
+        }
+    }
 
     public void ThrowItems(int itemCount)
     {
-        var dropped = interactionManager.RemoveFromInventory(itemCount);
+        var dropped = playerInventory.RemoveRandomFromInventory(itemCount);
         
-        if (dropped.Count > 0) 
-            dropSpawner.EjectObjects(dropped);
+        if (dropped.Count > 0) dropSpawner.SpawnSpecificRubbish(dropped, true);
     }
 }

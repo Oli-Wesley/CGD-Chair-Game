@@ -47,8 +47,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IDropoffPoint
   acceptedType: 1
-  zoneSize: {x: 5, y: 3, z: 10}
-  debugCube: {fileID: 0}
+  zoneSize: {x: 4, y: 3, z: 4}
+  flySpeed: 15
+  arcHeight: 3
+  spawnHeightOffset: 1.5
+  arriveDistance: 1
+  minArriveScale: 0.2
+  dropInterval: 0.08
+  rampDuration: 1.2
+  maxRampMultiplier: 3
+  maxVisualsPerDump: 20
 --- !u!65 &6887901831561404006
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -68,8 +76,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 5, y: 3, z: 10}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 4, y: 3, z: 4}
+  m_Center: {x: 0, y: 3.5, z: 0}
 --- !u!1001 &6133436997007453202
 PrefabInstance:
   m_ObjectHideFlags: 0
