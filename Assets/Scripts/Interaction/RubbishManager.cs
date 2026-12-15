@@ -549,6 +549,13 @@ namespace  Interaction
         /// <returns>int</returns>
         public int GetAbsolutePoolCap() => maxRubbishCount + dropOffBuffer;
 
+
+        /// <summary>
+        /// Returns the current number of pickupable items in the world
+        /// </summary>
+        /// <returns></returns>
+        public int GetCurrentlyActiveRubbish() => _activeInteractables.Count - _activeDropoffVisualCount;
+        
         /// <summary>
         /// Sets the pool cap
         /// This SHOULD NOT be called during gameplay
