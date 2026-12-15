@@ -39,8 +39,6 @@ public class PlayerCollisionManager : MonoBehaviour
 
         if (!playerInventory) Debug.LogError($"[PlayerCollisionManager ({name})] No PlayerInventory found");
         if (!dropSpawner) Debug.LogError($"[PlayerCollisionManager ({name})] No InteractableSpawner found");
-        if (!interactionManager) Debug.LogError($"[PlayerCollisionManager ({name})] No InteractionManager found");
-        if (!dropSpawner) Debug.LogError($"[PlayerCollisionManager ({name})] No IInteractableSpawner found");
         if (!playerManager) playerManager = GetComponent<PlayerManager>();
     }
 

@@ -44,13 +44,10 @@ public class ConveyorBelt : MonoBehaviour
         bool isPlayer = rb.GetComponent<PlayerController>() != null;
 
         //check for rubbish 
-        IInteractable rubbish = rb.GetComponent<IInteractable>();
-
-        //only collect idle rubbish 
-        bool isRubbish = rubbish != null && rubbish.interactableState == InteractableState.IDLE;
+        Interactable rubbish = rb.GetComponent<Interactable>();
 
         //ignore everything outside of player and rubbish
-        if (!isPlayer && !isRubbish)
+        if (!isPlayer && !rubbish)
             return;
 
 

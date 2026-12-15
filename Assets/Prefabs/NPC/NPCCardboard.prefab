@@ -20,6 +20,10 @@ PrefabInstance:
       propertyPath: rubbishPrefab
       value: 
       objectReference: {fileID: 7156300535790242285, guid: 9b9b32d2e2fa79a459e3799c646c0f65, type: 3}
+    - target: {fileID: 2695951264301820462, guid: 4906a9f7fdf7fbc489a50c7fd850c2cf, type: 3}
+      propertyPath: maxAllowedToSpawn
+      value: -1
+      objectReference: {fileID: 0}
     - target: {fileID: 4558088116455302706, guid: 4906a9f7fdf7fbc489a50c7fd850c2cf, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.15969

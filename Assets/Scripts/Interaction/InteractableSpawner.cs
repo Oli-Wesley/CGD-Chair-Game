@@ -24,38 +24,38 @@ namespace Interaction
 
         [Tooltip("Should it start spawning from level play")]
         [SerializeField] private bool startOnAwake = false;
-
+        
         [Header("Spawn Settings - Amount")]
         [Tooltip("The minimum delay (in seconds) between each spawn burst")]
         [Range(0.1f, 128.0f)][SerializeField] private float minSpawnFrequency = 1.0f;
-
+        
         [Tooltip("The maximum delay (in seconds) between each spawn burst")]
         [Range(0.1f, 128.0f)][SerializeField] private float maxSpawnFrequency = 2.0f;
-
+        
         [Tooltip("The minimum number of rubbish to spawn per burst")]
         [Range(1, 100)][SerializeField] private int minSpawnAmount = 1;
-
+        
         [Tooltip("The maximum number of rubbish to spawn per burst")]
         [Range(1, 100)][SerializeField] private int maxSpawnAmount = 3;
-
+        
         [Header("Spawn Settings - Distribution")]
-
+        
         [Tooltip("The desired 'spray' of rubbish. 'Cone' always spawns in 'forward' (+Z) direction of the emitter")]
         [SerializeField] private SpawnShape desiredSpawnShape = SpawnShape.CONE;
-
+        
         [Tooltip("The closest to the spawner the rubbish can go")]
         [Range(0.5f, 20.0f)][SerializeField] private float minSpawnRadius = 3.0f;
-
+        
         [Tooltip("The furthest from the spawner the rubbish can go")]
         [Range(0.0f, 20.0f)][SerializeField] private float maxSpawnRadius = 6.0f;
 
-        [Tooltip("Total quantity this spawner can spawn (-1 = Infinite)")]
+        [Tooltip("Total quantity this spawner can spawn (-1 = Infinite)")] 
         [Range(-1, 512)][SerializeField] private int maxAllowedToSpawn = -1;
-
+        
         [Header("Spawn Settings - CONE ONLY")]
         [Tooltip("The spread angle of the cone")]
         [Range(1.0f, 90.0f)][SerializeField] private float coneAngle = 45f;
-
+        
         [Tooltip("The force applied on leaving the cone")]
         [Range(0, 1000.0f)][SerializeField] private float spawnForce = 15f;
 
@@ -74,7 +74,7 @@ namespace Interaction
         private RubbishManager _rubbishManagerInstance;
 
         #endregion
-
+        
         #region Setup
 
         private void Start()
@@ -90,7 +90,7 @@ namespace Interaction
                 Debug.LogError($"[InteractableSpawner ({gameObject.name})] Min spawn radius cannot be greater than max spawn radius");
                 return;
             }
-
+            
             if (minSpawnFrequency > maxSpawnFrequency)
             {
                 Debug.LogError($"[InteractableSpawner ({gameObject.name})] Min spawn frequency cannot be greater than max spawn frequency");
@@ -206,14 +206,12 @@ namespace Interaction
             }
 
             // Set the delay for the next burst
-            _nextSpawnTime = Random.Range(minSpawnFrequency, maxSpawnFrequency);
+            float nextDelay = Random.Range(minSpawnFrequency, maxSpawnFrequency);
+            _nextSpawnTime = nextDelay;
         }
 
         private void SpawnSingleRubbish(RubbishType rubbishType, bool delayInteractivity = false)
         {
-            if (rubbishPrefab == null) return;
-
-            Vector3 direction = GetSpawnDirection();
             float distanceToSpawn = Random.Range(minSpawnRadius, maxSpawnRadius);
             Vector3 spawnPos = transform.position;
             Vector3 direction = GetSpawnDirection();
@@ -274,7 +272,7 @@ namespace Interaction
                 }
             }
         }
-
+        
         #endregion
 
         #region Helpers
@@ -326,7 +324,7 @@ namespace Interaction
         }
 
         #endregion
-
+        
         #region Debug Display
 
         private void OnDrawGizmos()
@@ -340,7 +338,7 @@ namespace Interaction
         {
             Vector3 forward = transform.forward;
             Vector3 centre = transform.position;
-
+            
             // Draw Spawn Radius
             if (desiredSpawnShape == SpawnShape.SPHERE)
             {
@@ -359,7 +357,7 @@ namespace Interaction
             else if (desiredSpawnShape == SpawnShape.CONE)
             {
                 DrawCone(centre, forward, minSpawnRadius, maxSpawnRadius, coneAngle, Color.white);
-
+       
                 // Draw Spawn Direction Ray
                 Gizmos.color = Color.red;
                 Gizmos.DrawRay(centre, forward * maxSpawnRadius);

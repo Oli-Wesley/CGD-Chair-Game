@@ -11,12 +11,7 @@ using UnityEngine.Serialization;
 namespace Player{
 public class PlayerManager : MonoBehaviour
 {
-    public int playerCount;
-    public Color playerColor;
-    private SceneInfo _sceneInfo;
-    private CinemachineTargetGroup  _targetGroup = null;
-    private PlayerInventory _playerInventory = null;
-    private PlayerCollisionManager _playerCollisionManager = null;
+
     [Header("RespawnSettings")]
     [SerializeField] private float respawnInvulnerableTime = 1.6f;
     [SerializeField] private float respawnPulseSpeed = 1f;
@@ -28,7 +23,7 @@ public class PlayerManager : MonoBehaviour
     public int PlayerCount { get; set; }
     private SceneInfo _sceneInfo;
     private CinemachineTargetGroup  _targetGroup = null;
-    private InteractionManager _interactionManager = null;
+    private PlayerInventory _playerInventory = null;
     private PlayerColourHelper _playerColourHelper = null;
     private List<Collider> _playerColliders = new List<Collider>();
     private readonly Collider[] _hits = new Collider[8];
@@ -56,7 +51,7 @@ public class PlayerManager : MonoBehaviour
         
         PlayerInventory playerInv = gameObject.GetComponent<PlayerInventory>();
         playerInv?.ResetInventory();
-        playerInv?.SetInventoryPlayerID(playerCount);
+        playerInv?.SetInventoryPlayerID(PlayerCount);
         
         gameObject.GetComponent<PlayerController>().reset();
     }

@@ -27,7 +27,7 @@ namespace Interaction
         [SerializeField] [Range(0, 8)] private int rubbishDropOffParticleCount = 2;
         
         [Tooltip("The parent for the particle pool. (Auto created if null)")]
-        [SerializeField] private Transform rubbishDropOffParticleParent;
+        [SerializeField] private GameObject rubbishDropOffParticleParent;
         
         [Header("Visual Flight Settings")]
         [Tooltip("The speed items fly towards the bin")]
@@ -124,7 +124,7 @@ namespace Interaction
                 pool.transform.SetParent(transform, false);
                 pool.transform.localPosition = new Vector3(0f, 1f, 0f);
                 
-                rubbishDropOffParticleParent = pool.transform;
+                rubbishDropOffParticleParent = pool;
             }
             _dropOffParticlePool = new ParticlePool(rubbishDropOffParticles, rubbishDropOffParticleCount, rubbishDropOffParticleParent);
         }
@@ -303,7 +303,7 @@ namespace Interaction
 
                 if (itemCompletedThisFrame && session.inFlight.Count == 0 && availableToLaunch <= 0 && useParticles)
                 {
-                    _dropOffParticlePool.Play(rubbishDropOffParticleParent.position);
+                    _dropOffParticlePool.Play(rubbishDropOffParticleParent.transform.position);
                 }
 
                 if (!session.isPlayerInZone && session.inFlight.Count == 0)
