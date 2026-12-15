@@ -1,8 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
-using InteractionTypes;
 using UnityEngine;
 using Random = UnityEngine.Random;
+using InteractionTypes;
 
 namespace Interaction
 {
@@ -12,62 +12,50 @@ namespace Interaction
         CUBE,
         SPHERE
     }
-
-    /*
-     * Note: This definitely needs to optimisation + could do with a custom editor.
-     * These are things I will add once were past the alpha stage
-     *
-     * - Harry
-     */
-
-    public class IInteractableSpawner : MonoBehaviour
+    
+    public class InteractableSpawner : MonoBehaviour
     {
         #region Settings
 
         [Header("General Settings")]
-        [Tooltip("What to spawn")]
-        [SerializeField] private GameObject rubbishPrefab;
-
-        [Tooltip("The parent to spawn them too (Can be null)")]
-        [SerializeField] private Transform rubbishParent = null;
-
+        
         [Tooltip("What type of rubbish to spawn")]
         [SerializeField] private RubbishType typeToSpawn;
 
         [Tooltip("Should it start spawning from level play")]
         [SerializeField] private bool startOnAwake = false;
-
+        
         [Header("Spawn Settings - Amount")]
         [Tooltip("The minimum delay (in seconds) between each spawn burst")]
         [Range(0.1f, 128.0f)][SerializeField] private float minSpawnFrequency = 1.0f;
-
+        
         [Tooltip("The maximum delay (in seconds) between each spawn burst")]
         [Range(0.1f, 128.0f)][SerializeField] private float maxSpawnFrequency = 2.0f;
-
+        
         [Tooltip("The minimum number of rubbish to spawn per burst")]
         [Range(1, 100)][SerializeField] private int minSpawnAmount = 1;
-
+        
         [Tooltip("The maximum number of rubbish to spawn per burst")]
         [Range(1, 100)][SerializeField] private int maxSpawnAmount = 3;
-
+        
         [Header("Spawn Settings - Distribution")]
-
+        
         [Tooltip("The desired 'spray' of rubbish. 'Cone' always spawns in 'forward' (+Z) direction of the emitter")]
         [SerializeField] private SpawnShape desiredSpawnShape = SpawnShape.CONE;
-
+        
         [Tooltip("The closest to the spawner the rubbish can go")]
         [Range(0.5f, 20.0f)][SerializeField] private float minSpawnRadius = 3.0f;
-
+        
         [Tooltip("The furthest from the spawner the rubbish can go")]
         [Range(0.0f, 20.0f)][SerializeField] private float maxSpawnRadius = 6.0f;
 
-        [Tooltip("Total quantity this spawner can spawn (-1 = Infinite)")]
+        [Tooltip("Total quantity this spawner can spawn (-1 = Infinite)")] 
         [Range(-1, 512)][SerializeField] private int maxAllowedToSpawn = -1;
-
+        
         [Header("Spawn Settings - CONE ONLY")]
         [Tooltip("The spread angle of the cone")]
         [Range(1.0f, 90.0f)][SerializeField] private float coneAngle = 45f;
-
+        
         [Tooltip("The force applied on leaving the cone")]
         [Range(0, 1000.0f)][SerializeField] private float spawnForce = 15f;
 
@@ -82,42 +70,49 @@ namespace Interaction
         private bool _isSpawning;
         private float _nextSpawnTime = 0.0f;
         private int _spawnedCount = 0;
+        
+        private RubbishManager _rubbishManagerInstance;
 
         #endregion
-
+        
         #region Setup
 
         private void Start()
         {
-            if (rubbishPrefab == null)
-            {
-                Debug.LogError($"[IInteractableSpawner ({gameObject.name})] Rubbish prefab needs to be set in inspector");
-                return;
-            }
-
             if (minSpawnAmount > maxSpawnAmount)
             {
-                Debug.LogError($"[IInteractableSpawner ({gameObject.name})] Min spawn amount cannot be greater than max spawn amount");
+                Debug.LogError($"[InteractableSpawner ({gameObject.name})] Min spawn amount cannot be greater than max spawn amount");
                 return;
             }
 
             if (minSpawnRadius > maxSpawnRadius)
             {
-                Debug.LogError($"[IInteractableSpawner ({gameObject.name})] Min spawn radius cannot be greater than max spawn radius");
+                Debug.LogError($"[InteractableSpawner ({gameObject.name})] Min spawn radius cannot be greater than max spawn radius");
                 return;
             }
-
+            
             if (minSpawnFrequency > maxSpawnFrequency)
             {
-                Debug.LogError($"[IInteractableSpawner ({gameObject.name})] Min spawn frequency cannot be greater than max spawn frequency");
+                Debug.LogError($"[InteractableSpawner ({gameObject.name})] Min spawn frequency cannot be greater than max spawn frequency");
                 return;
             }
 
-            if (startOnAwake) _isSpawning = true;
-            else _isSpawning = false;
-
-            //TODO: fix this, cannot find if loaded into other scene first.
-            rubbishParent = GameObject.Find("@ RubbishParent").transform;
+            if (startOnAwake)
+            {
+                _isSpawning = true;
+            }
+            else
+            {
+                _isSpawning = false;
+            }
+            
+            _rubbishManagerInstance = RubbishManager.Instance;
+            if (_rubbishManagerInstance == null)
+            {
+                Debug.LogError($"[InteractableSpawner ({gameObject.name})] Could not find RubbishManager instance");
+                return;
+            }
+            
             ResetValues();
         }
 
@@ -138,19 +133,18 @@ namespace Interaction
         /// Spawns all the rubbish in the list passed to it
         /// </summary>
         /// <param name="rubbishToSpawn">The list of rubbish to spawn</param>
+        /// <param name="delayInteractivity">Should it give the items a grace period before being picked up again</param>
         /// <returns>boolean - Was all the rubbish successfully spawned</returns>
-        public bool SpawnSpecificRubbish(List<GameObject> rubbishToSpawn)
+        public bool SpawnSpecificRubbish(List<RubbishType> rubbishTypeToSpawn, bool delayInteractivity = false)
         {
-            foreach (GameObject rubbish in rubbishToSpawn)
+            for (int i = 0; i < rubbishTypeToSpawn.Count; i++)
             {
-                if (rubbish.TryGetComponent<IInteractable>(out IInteractable interactable))
-                {
-                    SpawnSingleRubbish(interactable.rubbishType);
-                    Destroy(rubbish);
-                }
+                RubbishType rubbishType = rubbishTypeToSpawn[i];
+                SpawnSingleRubbish(rubbishType, delayInteractivity);
+                rubbishTypeToSpawn.RemoveAt(i);
             }
-
-            return rubbishToSpawn.Count <= 0;
+            
+            return rubbishTypeToSpawn.Count <= 0;
         }
 
         /// <summary>
@@ -176,42 +170,7 @@ namespace Interaction
         {
             typeToSpawn = rubbishType;
         }
-
-        /// <summary>
-        /// Throws EXISTING rubbish objects (e.g. ones removed from a player's inventory) out of this
-        /// spawner using its shape settings. Objects keep their own RubbishType.
-        /// </summary>
-        /// <param name="objects">The objects to eject (usually from InteractionManager.RemoveFromInventory)</param>
-        public void EjectObjects(List<GameObject> objects)
-        {
-            if (objects == null) return;
-
-            foreach (GameObject obj in objects)
-            {
-                if (obj == null) continue;
-
-                Vector3 direction = GetSpawnDirection();
-                float distance = Random.Range(minSpawnRadius, maxSpawnRadius);
-
-                obj.transform.SetParent(rubbishParent);
-                obj.transform.SetPositionAndRotation(transform.position + direction * distance, Random.rotation);
-                obj.SetActive(true);
-
-                if (obj.TryGetComponent(out Rigidbody rb))
-                {
-                    // Clear any velocity left over from before it was picked up
-                    rb.linearVelocity = Vector3.zero;
-                    rb.angularVelocity = Vector3.zero;
-
-                    if (desiredSpawnShape == SpawnShape.CONE)
-                        rb.AddForce(direction * spawnForce, ForceMode.Impulse);
-                }
-
-                // It stays IN_INVENTORY (so nobody can grab it) until the delay passes
-                if (obj.TryGetComponent(out IInteractable interactable))
-                    StartCoroutine(MakePickupableAfterDelay(interactable, ejectPickupDelay));
-            }
-        }
+        
         #endregion
 
         #region Update Logic
@@ -221,18 +180,25 @@ namespace Interaction
             if (!_isSpawning) return;
             if (maxAllowedToSpawn != -1 && (_spawnedCount >= maxAllowedToSpawn)) return;
 
-            if (_nextSpawnTime <= 0.0f) SpawnRubbish();
-            else _nextSpawnTime -= Time.deltaTime;
+            if (_nextSpawnTime <= 0.0f)
+            {
+                SpawnRubbish();
+            }
+            else
+            {
+                _nextSpawnTime -= Time.deltaTime;
+            }
         }
-
+        
         private void SpawnRubbish()
         {
-            // int Random.Range excludes the max, so +1 to make maxSpawnAmount reachable
-            int numberToSpawn = Random.Range(minSpawnAmount, maxSpawnAmount + 1);
+            int numberToSpawn = Random.Range(minSpawnAmount, maxSpawnAmount);
 
-            // Don't go over the total limit
             if (maxAllowedToSpawn != -1)
+            {
                 numberToSpawn = Mathf.Min(numberToSpawn, maxAllowedToSpawn - _spawnedCount);
+            }
+
 
             for (int i = 0; i < numberToSpawn; i++)
             {
@@ -240,33 +206,73 @@ namespace Interaction
             }
 
             // Set the delay for the next burst
-            _nextSpawnTime = Random.Range(minSpawnFrequency, maxSpawnFrequency);
+            float nextDelay = Random.Range(minSpawnFrequency, maxSpawnFrequency);
+            _nextSpawnTime = nextDelay;
         }
 
-        private void SpawnSingleRubbish(RubbishType rubbishType)
+        private void SpawnSingleRubbish(RubbishType rubbishType, bool delayInteractivity = false)
         {
-            if (rubbishPrefab == null) return;
-
-            Vector3 direction = GetSpawnDirection();
             float distanceToSpawn = Random.Range(minSpawnRadius, maxSpawnRadius);
-            Vector3 spawnPos = transform.position + direction * distanceToSpawn;
-
-            GameObject obj = Instantiate(rubbishPrefab, spawnPos, Random.rotation, rubbishParent);
-
-            // Apply force to cones (along the cone direction, not world forward)
-            if (desiredSpawnShape == SpawnShape.CONE && obj.TryGetComponent(out Rigidbody rb))
-                rb.AddForce(direction * spawnForce, ForceMode.Impulse);
-
-            // Set rubbish type
-            if (obj.TryGetComponent(out IInteractable interactable))
+            Vector3 spawnPos = transform.position;
+            Vector3 direction = GetSpawnDirection();
+            
+            if (desiredSpawnShape == SpawnShape.CUBE)
             {
-                interactable.rubbishType = rubbishType;
-                interactable.UpdateRubbishColour();
+                // Spawn at a random point in the cube
+                spawnPos += new Vector3(
+                    Random.Range(-1f, 1f),
+                    Random.Range(-1f, 1f),
+                    Random.Range(-1f, 1f)) + direction
+                    .normalized * distanceToSpawn;
+            }
+            else if (desiredSpawnShape == SpawnShape.SPHERE)
+            {
+                // Spawn at a random point in the sphere
+                Vector3 randomDir = Random.onUnitSphere;
+                spawnPos += randomDir + direction * distanceToSpawn;
             }
 
-            if (maxAllowedToSpawn != -1) _spawnedCount++;
-        }
+            if (desiredSpawnShape == SpawnShape.CONE)
+            {
+                // Spawn at a random point in the cone
+                float randomAngle = Random.Range(0f, coneAngle);
+                float randomAxisAngle = Random.Range(0f, 360f);
 
+                Quaternion coneRotation = 
+                    Quaternion.AngleAxis(randomAngle, Vector3.up) * Quaternion.AngleAxis(randomAxisAngle, Vector3.forward);
+                    
+                Vector3 coneDirection = transform.rotation * coneRotation * Vector3.forward;
+
+                spawnPos += coneDirection + direction * distanceToSpawn;
+            }
+
+            // Actually Spawn the rubbish
+            if (_rubbishManagerInstance)
+            {
+                GameObject obj = _rubbishManagerInstance.Spawn(spawnPos, Random.rotation, rubbishType);
+                Interactable interactable = obj.GetComponent<Interactable>();
+                if (delayInteractivity)
+                {
+                    interactable.CanBePickedUp = false;
+                    StartCoroutine(MakePickupableAfterDelay(interactable, ejectPickupDelay));
+                }
+                
+                
+                // Apply force to cones
+                if (desiredSpawnShape == SpawnShape.CONE)
+                {
+                    Rigidbody rb = obj.GetComponent<Rigidbody>();
+                    if (rb != null)
+                        rb.AddForce(Vector3.forward * spawnForce, ForceMode.Impulse);
+                }
+
+                if (maxAllowedToSpawn != -1)
+                {
+                    _spawnedCount++;
+                }
+            }
+        }
+        
         #endregion
 
         #region Helpers
@@ -304,14 +310,21 @@ namespace Interaction
             }
         }
 
-        private IEnumerator MakePickupableAfterDelay(IInteractable interactable, float delay)
+        private IEnumerator MakePickupableAfterDelay(Interactable interactable, float delay)
         {
-            if (delay > 0f) yield return new WaitForSeconds(delay);
-            if (interactable != null) interactable.interactableState = InteractableState.IDLE;
+            if (delay > 0f)
+            {
+                yield return new WaitForSeconds(delay);
+            }
+
+            if (interactable != null)
+            {
+                interactable.CanBePickedUp = true;
+            }
         }
 
         #endregion
-
+        
         #region Debug Display
 
         private void OnDrawGizmos()
@@ -325,7 +338,7 @@ namespace Interaction
         {
             Vector3 forward = transform.forward;
             Vector3 centre = transform.position;
-
+            
             // Draw Spawn Radius
             if (desiredSpawnShape == SpawnShape.SPHERE)
             {
@@ -344,7 +357,7 @@ namespace Interaction
             else if (desiredSpawnShape == SpawnShape.CONE)
             {
                 DrawCone(centre, forward, minSpawnRadius, maxSpawnRadius, coneAngle, Color.white);
-
+       
                 // Draw Spawn Direction Ray
                 Gizmos.color = Color.red;
                 Gizmos.DrawRay(centre, forward * maxSpawnRadius);

@@ -5509,7 +5509,6 @@ MonoBehaviour:
   - {fileID: 1531850724}
   - {fileID: 1104199386}
   - {fileID: 272572078}
-  _respawns: []
 --- !u!4 &1366111256
 Transform:
   m_ObjectHideFlags: 0

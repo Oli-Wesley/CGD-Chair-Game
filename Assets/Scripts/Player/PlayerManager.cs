@@ -11,6 +11,7 @@ using UnityEngine.Serialization;
 namespace Player{
 public class PlayerManager : MonoBehaviour
 {
+
     [Header("RespawnSettings")]
     [SerializeField] private float respawnInvulnerableTime = 1.6f;
     [SerializeField] private float respawnPulseSpeed = 1f;
@@ -22,7 +23,7 @@ public class PlayerManager : MonoBehaviour
     public int PlayerCount { get; set; }
     private SceneInfo _sceneInfo;
     private CinemachineTargetGroup  _targetGroup = null;
-    private InteractionManager _interactionManager = null;
+    private PlayerInventory _playerInventory = null;
     private PlayerColourHelper _playerColourHelper = null;
     private List<Collider> _playerColliders = new List<Collider>();
     private readonly Collider[] _hits = new Collider[8];
@@ -47,7 +48,11 @@ public class PlayerManager : MonoBehaviour
         // spawn at the designated player start spawn points
         var target =  _sceneInfo.GetSpawnLocation(PlayerCount);
         Teleport(target.position, target.rotation);
-        gameObject.GetComponent<InteractionManager>().resetInventory();
+        
+        PlayerInventory playerInv = gameObject.GetComponent<PlayerInventory>();
+        playerInv?.ResetInventory();
+        playerInv?.SetInventoryPlayerID(PlayerCount);
+        
         gameObject.GetComponent<PlayerController>().reset();
     }
     
@@ -80,7 +85,7 @@ public class PlayerManager : MonoBehaviour
             else input.DeactivateInput(); 
         }
 
-        if (TryGetComponent(out InteractionManager im)) im.enabled = active;
+        if (TryGetComponent(out PlayerInventory pi)) pi.enabled = active;
     }
     
     /// <summary>
@@ -89,10 +94,12 @@ public class PlayerManager : MonoBehaviour
     /// <returns>int: score</returns>
     public int GetPlayerScore()
     {
-        //TODO: this will need changing when we refactor the interaction manager stuff. this is just a nice location to get all the information from the player for UI and the such.
-        //keep the function, but just replace how it finds the score.
-        if (!_interactionManager) _interactionManager = gameObject.GetComponent<InteractionManager>();
-        return _interactionManager.GetTotalRubbishDroppedOff();
+        // TODO: this will need changing when we refactor the interaction manager stuff.
+        // this is just a nice location to get all the information from the player for UI and the such.
+        // keep the function, but just replace how it finds the score.
+        if (!_playerInventory) _playerInventory = gameObject.GetComponent<PlayerInventory>();
+        return _playerInventory.GetTotalRubbishDroppedOff();
+
     }
 
     /// <summary>
@@ -101,10 +108,11 @@ public class PlayerManager : MonoBehaviour
     /// <returns>int: Total rubbish count the player is holding</returns>
     public int GetPlayerCarrying()
     {
-        //TODO: this will need changing when we refactor the interaction manager stuff. this is just a nice location to get all the information from the player for UI and the such.
-        //keep the function, but just replace how it finds the score.
-        if (!_interactionManager) _interactionManager = gameObject.GetComponent<InteractionManager>();
-        return _interactionManager.GetRubbishCount();
+        // TODO: this will need changing when we refactor the interaction manager stuff.
+        // this is just a nice location to get all the information from the player for UI and the such.
+        // keep the function, but just replace how it finds the score.
+        if (!_playerInventory) _playerInventory = gameObject.GetComponent<PlayerInventory>();
+        return _playerInventory.GetTotalRubbishCount();
     }
     
     /// <summary>

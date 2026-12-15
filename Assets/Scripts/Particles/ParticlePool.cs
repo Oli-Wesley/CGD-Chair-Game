@@ -6,7 +6,7 @@ public class ParticlePool
     private readonly ParticleSystem[] _pool;
     private int _next;
     private GameObject _spawnUnder;
-
+    
     public ParticlePool(ParticleSystem prefab, int size, GameObject spawnUnder)
     {
         _spawnUnder = spawnUnder;

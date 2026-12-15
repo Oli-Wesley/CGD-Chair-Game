@@ -6,11 +6,11 @@ using UnityEngine;
 public class PlayerCollisionManager : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("This player's InteractionManager (auto-found on this object if left empty)")]
-    [SerializeField] private InteractionManager interactionManager;
+    [Tooltip("This player's inventory (auto-found on this object if left empty)")]
+    [SerializeField] private PlayerInventory playerInventory;
 
     [Tooltip("Spawner used to throw rubbish out of this player (auto-found in children if left empty)")]
-    [SerializeField] private IInteractableSpawner dropSpawner;
+    [SerializeField] private InteractableSpawner dropSpawner;
     
     [Header("Settings")]
     [Tooltip("How much rubbish this player drops when hit")]
@@ -34,11 +34,11 @@ public class PlayerCollisionManager : MonoBehaviour
 
     private void Awake()
     {
-        if (!interactionManager) interactionManager = GetComponent<InteractionManager>();
-        if (!dropSpawner) dropSpawner = GetComponentInChildren<IInteractableSpawner>();
+        if (!playerInventory) playerInventory = GetComponent<PlayerInventory>();
+        if (!dropSpawner) dropSpawner = GetComponentInChildren<InteractableSpawner>();
 
-        if (!interactionManager) Debug.LogError($"[PlayerCollisionManager ({name})] No InteractionManager found");
-        if (!dropSpawner) Debug.LogError($"[PlayerCollisionManager ({name})] No IInteractableSpawner found");
+        if (!playerInventory) Debug.LogError($"[PlayerCollisionManager ({name})] No PlayerInventory found");
+        if (!dropSpawner) Debug.LogError($"[PlayerCollisionManager ({name})] No InteractableSpawner found");
         if (!playerManager) playerManager = GetComponent<PlayerManager>();
     }
 
@@ -65,8 +65,9 @@ public class PlayerCollisionManager : MonoBehaviour
         _slowColPool.Play(hitPos);
         
         if (Time.time - _lastHitTime < hitCooldown) return;
+
         
-        if (!interactionManager || !dropSpawner) return;
+        if (!playerInventory || !dropSpawner) return;
         
         // only drop things if the other player is dashing.
         if (!other.gameObject.GetComponent<PlayerController>().isDashing()) return;
@@ -97,9 +98,8 @@ public class PlayerCollisionManager : MonoBehaviour
 
     public void ThrowItems(int itemCount)
     {
-        var dropped = interactionManager.RemoveFromInventory(itemCount);
+        var dropped = playerInventory.RemoveRandomFromInventory(itemCount);
         
-        if (dropped.Count > 0) 
-            dropSpawner.EjectObjects(dropped);
+        if (dropped.Count > 0) dropSpawner.SpawnSpecificRubbish(dropped, true);
     }
 }

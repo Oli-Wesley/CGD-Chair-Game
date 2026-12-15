@@ -1,12 +1,10 @@
-using System.Collections;
+
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.Cinemachine;
-using Unity.AppUI.UI;
-using UnityEditor;
-using UnityEngine.Serialization;
+using Interaction;
 
 namespace Player
 {
@@ -100,14 +98,9 @@ namespace Player
             {
                 player.SpawnPlayer();
             }
-
-            //TODO: Move this to just sent a signal to the rubbish pool, jank fix for alpha 
-            var rubbish = GameObject.Find("@ RubbishParent").transform;
-            var count = 0;
-            while (rubbish.childCount != 0)
-            {
-                Destroy(rubbish.GetChild(count++).gameObject);
-            }
+            
+            RubbishManager.Instance?.DespawnAll();
+            
         }
 
         public void DeSpawnAllPlayers()
