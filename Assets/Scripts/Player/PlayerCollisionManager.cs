@@ -29,6 +29,8 @@ public class PlayerCollisionManager : MonoBehaviour
     private ParticlePool _dashColPool;
     
     private float _lastHitTime = -999f;
+    
+    private PlayerManager playerManager;
 
     private void Awake()
     {
@@ -37,12 +39,14 @@ public class PlayerCollisionManager : MonoBehaviour
 
         if (!interactionManager) Debug.LogError($"[PlayerCollisionManager ({name})] No InteractionManager found");
         if (!dropSpawner) Debug.LogError($"[PlayerCollisionManager ({name})] No IInteractableSpawner found");
+        if (!playerManager) playerManager = GetComponent<PlayerManager>();
     }
 
     private void Start()
     {
-        _slowColPool = new ParticlePool(slowCollisionParticlesPrefab, poolSize);
-        _dashColPool = new ParticlePool(dashCollisionParticlesPrefab, poolSize);
+        var poolTransform = GameObject.Find("@ ParticlePool");
+        _slowColPool = new ParticlePool(slowCollisionParticlesPrefab, poolSize, poolTransform);
+        _dashColPool = new ParticlePool(dashCollisionParticlesPrefab, poolSize, poolTransform);
     }
     
     private void OnDestroy()
@@ -72,8 +76,30 @@ public class PlayerCollisionManager : MonoBehaviour
         
         _lastHitTime = Time.time;
         
-        List<GameObject> dropped = interactionManager.RemoveFromInventory(removalAmount);
+        ThrowItems(removalAmount);
+
+    }
+    
+    // Collider kill volume
+    private void OnTriggerEnter(Collider collider)
+    {
+        var killVolume = collider.gameObject.GetComponent<KillVolume>();
+        // If other Trigger is Kill volume
+        if (killVolume){
+            if (!killVolume.WillKill(KillVolume.Tags.KillPlayer)) return;
+            // throw it all (if the kill volume says so)!
+            if (killVolume.WillMakePlayerDropItems())
+                ThrowItems(playerManager.GetPlayerCarrying());
+            // respawn player with invulnerability. 
+            playerManager.RespawnPlayer(true);
+        }
+    }
+
+    public void ThrowItems(int itemCount)
+    {
+        var dropped = interactionManager.RemoveFromInventory(itemCount);
         
-        if (dropped.Count > 0) dropSpawner.EjectObjects(dropped);
+        if (dropped.Count > 0) 
+            dropSpawner.EjectObjects(dropped);
     }
 }

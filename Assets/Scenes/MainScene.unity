@@ -1624,7 +1624,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInputManager
   m_NotificationBehavior: 0
-  m_MaxPlayerCount: 2
+  m_MaxPlayerCount: -1
   m_AllowJoining: 1
   m_JoinBehavior: 1
   m_PlayerJoinedEvent:
@@ -1646,6 +1646,14 @@ MonoBehaviour:
       - m_Name: 
         m_Id: e1564d40-9160-4e49-80ca-b4291dfa4a86
         m_Path: <Gamepad>/select
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Join
+        m_Flags: 0
+      - m_Name: 
+        m_Id: b3386635-d853-47f8-871a-e9d89e1c20e0
+        m_Path: <Keyboard>/space
         m_Interactions: 
         m_Processors: 
         m_Groups: 
@@ -2105,6 +2113,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1943511945}
+  - {fileID: 2082473247}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1974044678
@@ -2246,6 +2255,37 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1974044678}
   m_Enabled: 1
+--- !u!1 &2082473246
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2082473247}
+  m_Layer: 0
+  m_Name: '@ ParticlePool'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2082473247
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2082473246}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 17.55717, y: 0, z: -19.753992}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1944055056}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2092007714
 GameObject:
   m_ObjectHideFlags: 0
@@ -2286,9 +2326,9 @@ MonoBehaviour:
     sceneName: PlaygroundLevel
     winConditions:
     - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
-  - prettySceneName: Incinerator
-    sceneAsset: {fileID: 102900000, guid: fd03be86eabb6a74eb488857805e8c16, type: 3}
-    sceneName: LevelTemplate
+  - prettySceneName: Sky Scraper
+    sceneAsset: {fileID: 102900000, guid: d716617a8a8c9cf4e8296d901eefbcb3, type: 3}
+    sceneName: OliSkyScraper
     winConditions:
     - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
 --- !u!4 &2092007716

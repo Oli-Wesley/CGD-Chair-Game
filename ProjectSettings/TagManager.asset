@@ -4,7 +4,8 @@
 TagManager:
   serializedVersion: 3
   tags:
-  - SpawnPoint
+  - NPC
+  - WorldUI
   layers:
   - Default
   - TransparentFX
@@ -17,7 +18,7 @@ TagManager:
   - Interaction
   - DropOff
   - 
-  - 
+  - NPC
   - 
   - 
   - 

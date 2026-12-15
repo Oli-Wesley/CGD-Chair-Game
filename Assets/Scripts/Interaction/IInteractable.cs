@@ -28,6 +28,17 @@ namespace Interaction
             mpb.SetColor(ColorId, colour);
             _renderer.SetPropertyBlock(mpb);
         }
+        
+        // TODO: on new manager just set itself to disabled. (ready to be respawned)
+        private void OnTriggerEnter(Collider collider)
+        {
+            var killVolume = collider.gameObject.GetComponent<KillVolume>();
+            
+            if (killVolume == null)
+                return;
+            if (killVolume.WillKill(KillVolume.Tags.KillRubbish))
+                GameObject.Destroy(this.gameObject);
+        }
     } 
 }
 

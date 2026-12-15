@@ -5,13 +5,15 @@ public class ParticlePool
 {
     private readonly ParticleSystem[] _pool;
     private int _next;
+    private GameObject _spawnUnder;
 
-    public ParticlePool(ParticleSystem prefab, int size)
+    public ParticlePool(ParticleSystem prefab, int size, GameObject spawnUnder)
     {
+        _spawnUnder = spawnUnder;
         _pool = new ParticleSystem[size];
         for (var i = 0; i < size; i++)
         {
-            _pool[i] = Object.Instantiate(prefab);
+            _pool[i] = Object.Instantiate(prefab, _spawnUnder.transform);
             _pool[i].gameObject.SetActive(false);
         }
     }
