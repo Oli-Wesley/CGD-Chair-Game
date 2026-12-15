@@ -44,6 +44,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2cf7dd53219e1b84a96331e1c5b8bd59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  tagsList: 0000000001000000
+  killList: 01000000
+  makePlayerDropItems: 1
   bounds: {x: 1, y: 1, z: 1}
   active: 1
+  debugMaterial: {fileID: 0}
+  showOnlyWhenSelected: 1
+  activeColor: {r: 1, g: 0, b: 0, a: 0.3}
+  inactiveColor: {r: 1, g: 1, b: 0, a: 0.3}
