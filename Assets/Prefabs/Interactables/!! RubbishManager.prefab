@@ -45,10 +45,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RubbishManager
   maxRubbishCount: 256
+  dropOffBuffer: 64
   rubbishPrefab: {fileID: 1707927592689109443, guid: d169159f615bd4a4abf3f2d66832f2bf, type: 3}
   persistBetweenScenes: 1
+  killY: -100
   interactionRange: 5
   minCollectScale: 0.15
   flySpeed: 10
   arcHeight: 3
   minCollectDistance: 1
+  rejectHorizontalForce: 4
+  rejectUpwardForce: 3
