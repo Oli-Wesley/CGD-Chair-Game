@@ -5124,7 +5124,7 @@ MonoBehaviour:
   slideDrag: 0.5
   deadzone: 0.2
   turnSpeed: 6
-  driftAngleMin: 30
+  driftAngleMin: 30.2
   driftAngleMax: 100
   driftSpeedMin: 3
   groundCheckDistance: 1.1

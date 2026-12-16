@@ -16,7 +16,7 @@ MonoBehaviour:
   _speedMultiplier: 1.2
   _minIdleDuration: 0
   _maxIdleDuration: 0
-  _idleAnimation: {fileID: 0}
+  _idleAnimation: {fileID: 7400000, guid: e780cef43dcb06e40985cba3a1a78990, type: 2}
   _moveAnimation: {fileID: 7400000, guid: d1075fb71a29a6a4da9b10edd85b8fda, type: 2}
   _wanderRadius: 5
   _specificWaypoint: {fileID: 0}

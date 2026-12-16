@@ -233,7 +233,7 @@ namespace Player
             _nextPushTime = Time.time + pushCooldown;
             _dashParticles.Play();
             // PLAYER STATE
-            _stateController?.SetState(PlayerStateEnum.ReleaseBoost);
+            _stateController?.SetState(PlayerStateEnum.ReleaseDash);
 
             // Shove the way the chair is facing, along the ground.
             Vector3 pushDirection = Vector3.ProjectOnPlane(_facingDirection, _smoothedUp).normalized;
@@ -252,7 +252,7 @@ namespace Player
 
                 if (!_boostParticles.isPlaying) _boostParticles.Play();
                 // PLAYER STATE
-                _stateController?.SetState(PlayerStateEnum.ReleaseBoost);
+                _stateController?.SetState(PlayerStateEnum.ReleaseDash);
 
                 Vector3 pushDirection = Vector3.ProjectOnPlane(_facingDirection, _smoothedUp).normalized;
                 _rb.AddForce(pushDirection * acceleratePushAmount, ForceMode.Acceleration);
@@ -275,7 +275,7 @@ namespace Player
             {
                 _isCharging = true;
                 _chargeStartTime = Time.time;
-                _stateController?.SetState(PlayerStateEnum.BuildBoost);
+                _stateController?.SetState(PlayerStateEnum.BuildDash);
             }
 
             // Button up: release the boost
@@ -288,7 +288,7 @@ namespace Player
 
                 _nextPushTime = Time.time + adjustablePushCooldown;
                 // PLAYER STATE
-                _stateController?.SetState(PlayerStateEnum.ReleaseBoost);
+                _stateController?.SetState(PlayerStateEnum.ReleaseDash);
 
                 float heldTime = Time.time - _chargeStartTime;
                 float t = Mathf.Clamp01(heldTime / maxChargeTime);
@@ -316,7 +316,7 @@ namespace Player
             // keep Boosting active while boosting/on push cooldown
             if (PushOnCooldown || (pushType == PushType.Acceleration && _pushAction.IsPressed() && _pushMeter > 0f))
             {
-                _stateController.SetState(PlayerStateEnum.ReleaseBoost);
+                _stateController.SetState(PlayerStateEnum.ReleaseDash);
                 return;
             }
 

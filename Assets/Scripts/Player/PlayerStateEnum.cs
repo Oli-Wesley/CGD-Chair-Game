@@ -7,9 +7,8 @@ namespace Player
         Forward,
         Left,
         Right,
-        Dash,
-        BuildBoost,
-        ReleaseBoost,
+        BuildDash,
+        ReleaseDash,
         Falling,
     }
 }
