@@ -15,6 +15,11 @@ public class MovingPlatform : MonoBehaviour
 
     [Header("Platform Setup")]
     [SerializeField] private GameObject platformModel;
+
+    [Tooltip("Moves the platform in the world offset to help match surfaces together.")]
+    [SerializeField] private Vector3 platformOffset = Vector3.zero;
+    [Tooltip("Extra rotation in degrees, e.g if sideways use 90 or -90.")]
+    [SerializeField] private Vector3 platformRotationOffsetDegrees = Vector3.zero;
     
     [Header("Path Setup")]
     [Tooltip("Positions to move through, will move in order of these positions.")]
@@ -54,20 +59,22 @@ public class MovingPlatform : MonoBehaviour
     {
         // make sure the model starts at the first target position.
         var startTarget = targets[startingTargetIndex].transform;
-        platformModel.transform.SetPositionAndRotation(startTarget.position, startTarget.rotation);
+        var startPosition = GetTargetPosition(startingTargetIndex);
+        var startRotation = ApplyRotationOffset(startTarget.rotation);
+        platformModel.transform.SetPositionAndRotation(startPosition, startRotation);
         _nextTargetIndex = startingTargetIndex;
         
         _isMovingForward = startForwards;
 
-        // a kinematic rigidbody lets the physics engine know how the platform is moving
+        // a kinematic rigidbody for the physics engine=.
         _platformBody = platformModel.GetComponent<Rigidbody>();
         if (_platformBody == null) _platformBody = platformModel.AddComponent<Rigidbody>();
         _platformBody.isKinematic = true;
         _platformBody.interpolation = RigidbodyInterpolation.Interpolate;
-        _platformBody.position = startTarget.position;
-        _platformBody.rotation = startTarget.rotation;
+        _platformBody.position = startPosition;
+        _platformBody.rotation = startRotation;
 
-        // collision messages go to the model, not this parent, so listen for them there
+        // collision messages go to the model 
         _riderTracker = platformModel.AddComponent<RiderTracker>();
     }
 
@@ -79,7 +86,7 @@ public class MovingPlatform : MonoBehaviour
         if (!is_waiting)
         {
             // get things
-            var targetPosition = targets[_nextTargetIndex].transform.position;
+            var targetPosition = GetTargetPosition(_nextTargetIndex);
             var movementDirection = targetPosition - newPosition;
         
             // update positions (MoveTowards never overshoots the target)
@@ -96,7 +103,7 @@ public class MovingPlatform : MonoBehaviour
                 {
                     newRotation = Quaternion.RotateTowards(
                         newRotation,
-                        Quaternion.LookRotation(movementDirection),
+                        ApplyRotationOffset(Quaternion.LookRotation(movementDirection)),
                         rotationSpeed * Time.deltaTime);
                 }
             }
@@ -115,12 +122,18 @@ public class MovingPlatform : MonoBehaviour
             waitingTimer += Time.deltaTime;
             if (waitingTimer >= waitAtWaypointTime)
                 is_waiting = false;
-        } 
-
+        }
+        // move riders with new offset. 
         CarryRiders(newPosition, newRotation);
         _platformBody.MovePosition(newPosition);
         _platformBody.MoveRotation(newRotation);
     }
+
+    // where the platform should be when it is at this target, including the offset
+    private Vector3 GetTargetPosition(int index) => targets[index].transform.position + platformOffset;
+
+    // turns the model relative to the direction it would normally face
+    private Quaternion ApplyRotationOffset(Quaternion rotation) => rotation * Quaternion.Euler(platformRotationOffsetDegrees);
 
     // chooses where to go next, returns true if the platform teleported
     private bool PickNextTarget()
@@ -151,7 +164,7 @@ public class MovingPlatform : MonoBehaviour
                 if (pastEnd)
                 {
                     int start = _isMovingForward ? 0 : targets.Count - 1;
-                    _platformBody.position = targets[start].transform.position;
+                    _platformBody.position = GetTargetPosition(start);
                     _riderTracker.Riders.Clear(); // riders are left behind
                     next = start + step;
                     teleported = true;
@@ -257,7 +270,7 @@ public class MovingPlatform : MonoBehaviour
         {
             if (targets[i] == null) continue;
             Gizmos.color = i == startingTargetIndex ? Color.green : Color.yellow;
-            Gizmos.DrawWireSphere(targets[i].transform.position, nearEnoughDistance);
+            Gizmos.DrawWireSphere(GetTargetPosition(i) - platformOffset, nearEnoughDistance);
         }
 
         // ping pong travels both ways 
@@ -287,8 +300,8 @@ public class MovingPlatform : MonoBehaviour
     {
         // skip empty slots in the list
         if (targets[from] == null || targets[to] == null) return;
-        var fromPosition = targets[from].transform.position;
-        var toPosition = targets[to].transform.position;
+        var fromPosition = GetTargetPosition(from) - platformOffset;
+        var toPosition = GetTargetPosition(to) - platformOffset;
 
         Gizmos.color = color;
         Gizmos.DrawLine(fromPosition, toPosition);
