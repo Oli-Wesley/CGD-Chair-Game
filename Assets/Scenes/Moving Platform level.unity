@@ -1055,7 +1055,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1105195893}
-  m_VersionIndex: 1420
+  m_VersionIndex: 1429
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -1484,7 +1484,7 @@ Transform:
   m_GameObject: {fileID: 354532679}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1877,7 +1877,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 613454346}
-  m_VersionIndex: 1365
+  m_VersionIndex: 1374
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -1938,7 +1938,7 @@ Transform:
   m_GameObject: {fileID: 519859057}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2300,7 +2300,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 108393528}
-  m_VersionIndex: 1420
+  m_VersionIndex: 1429
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -2657,7 +2657,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 243149373}
-  m_VersionIndex: 1420
+  m_VersionIndex: 1429
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -3452,6 +3452,10 @@ PrefabInstance:
       value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 7066178170941997861, guid: 5b1ba7e78bce34042b74334e65af3f25, type: 3}
+      propertyPath: movementType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7066178170941997861, guid: 5b1ba7e78bce34042b74334e65af3f25, type: 3}
       propertyPath: movementSpeed
       value: 15
       objectReference: {fileID: 0}
@@ -3462,6 +3466,14 @@ PrefabInstance:
     - target: {fileID: 7066178170941997861, guid: 5b1ba7e78bce34042b74334e65af3f25, type: 3}
       propertyPath: rotationSpeed
       value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: 7066178170941997861, guid: 5b1ba7e78bce34042b74334e65af3f25, type: 3}
+      propertyPath: startForwards
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7066178170941997861, guid: 5b1ba7e78bce34042b74334e65af3f25, type: 3}
+      propertyPath: riderSmoothTime
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: 7066178170941997861, guid: 5b1ba7e78bce34042b74334e65af3f25, type: 3}
       propertyPath: waitAtWaypointTime
@@ -3881,7 +3893,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 662741275}
-  m_VersionIndex: 1420
+  m_VersionIndex: 1429
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -5346,6 +5358,10 @@ PrefabInstance:
       value: 1000
       objectReference: {fileID: 0}
     - target: {fileID: 7066178170941997861, guid: 5b1ba7e78bce34042b74334e65af3f25, type: 3}
+      propertyPath: riderSmoothTime
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7066178170941997861, guid: 5b1ba7e78bce34042b74334e65af3f25, type: 3}
       propertyPath: waitAtWaypointTime
       value: 0
       objectReference: {fileID: 0}
@@ -5940,7 +5956,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1189814905}
-  m_VersionIndex: 1365
+  m_VersionIndex: 1374
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -6390,7 +6406,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1563992025}
-  m_VersionIndex: 1420
+  m_VersionIndex: 1429
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -6778,7 +6794,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1646860903}
-  m_VersionIndex: 1420
+  m_VersionIndex: 1429
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []

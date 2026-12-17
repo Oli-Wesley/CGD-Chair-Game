@@ -33,6 +33,11 @@ public class MovingPlatform : MonoBehaviour
     [SerializeField] private float rotationSpeed = 10.0f;
     [SerializeField] private float nearEnoughDistance = 0.2f;
     
+    [Header("Phyiscs settings")] 
+    //TODO: move this onto a component so different objects can have different slides e.g player slowly and rubbish much more instantly. 
+    [Tooltip("How gently riders pick up the platform's speed, in seconds. 0 = instantly, higher = more slide.")]
+    [SerializeField, Min(0.0f)] private float riderSmoothTime = 0.15f;
+    
 
     
     // 0 = moving, 1 = waiting at position
@@ -42,30 +47,44 @@ public class MovingPlatform : MonoBehaviour
     private int _nextTargetIndex = 0;
     private bool _isMovingForward = true; // forward for going up the game object list
 
-    
+    private Rigidbody _platformBody;
+    private RiderTracker _riderTracker;
+
     private void Start()
     {
         // make sure the model starts at the first target position.
-        platformModel.transform.position = targets[startingTargetIndex].transform.position;
-        platformModel.transform.rotation = targets[startingTargetIndex].transform.rotation;
+        var startTarget = targets[startingTargetIndex].transform;
+        platformModel.transform.SetPositionAndRotation(startTarget.position, startTarget.rotation);
         _nextTargetIndex = startingTargetIndex;
         
         _isMovingForward = startForwards;
+
+        // a kinematic rigidbody lets the physics engine know how the platform is moving
+        _platformBody = platformModel.GetComponent<Rigidbody>();
+        if (_platformBody == null) _platformBody = platformModel.AddComponent<Rigidbody>();
+        _platformBody.isKinematic = true;
+        _platformBody.interpolation = RigidbodyInterpolation.Interpolate;
+        _platformBody.position = startTarget.position;
+        _platformBody.rotation = startTarget.rotation;
+
+        // collision messages go to the model, not this parent, so listen for them there
+        _riderTracker = platformModel.AddComponent<RiderTracker>();
     }
 
-    // Update is called once per frame
-    private void Update()
+    private void FixedUpdate()
     {
-        if (!is_waiting){
+        var newPosition = _platformBody.position;
+        var newRotation = _platformBody.rotation;
+
+        if (!is_waiting)
+        {
             // get things
             var targetPosition = targets[_nextTargetIndex].transform.position;
-            var currentPosition = platformModel.transform.position;
-            var movementDirection = targetPosition - currentPosition;
+            var movementDirection = targetPosition - newPosition;
         
             // update positions (MoveTowards never overshoots the target)
-            currentPosition = Vector3.MoveTowards(currentPosition, targetPosition, movementSpeed * Time.deltaTime);
-            platformModel.transform.position = currentPosition;
-            var distance = Vector3.Distance(targetPosition, currentPosition);
+            newPosition = Vector3.MoveTowards(newPosition, targetPosition, movementSpeed * Time.deltaTime);
+            var distance = Vector3.Distance(targetPosition, newPosition);
             
             // turn to face the movement direction, at rotationSpeed degrees per second
             if (rotateWithMovementDirection)
@@ -75,8 +94,8 @@ public class MovingPlatform : MonoBehaviour
                 // no horizontal movement means there is no direction to face
                 if (movementDirection.sqrMagnitude > 0.0001f)
                 {
-                    platformModel.transform.rotation = Quaternion.RotateTowards(
-                        platformModel.transform.rotation,
+                    newRotation = Quaternion.RotateTowards(
+                        newRotation,
                         Quaternion.LookRotation(movementDirection),
                         rotationSpeed * Time.deltaTime);
                 }
@@ -85,43 +104,10 @@ public class MovingPlatform : MonoBehaviour
             if (distance <= nearEnoughDistance)
             {
                 // force the model to the actual position
-                platformModel.transform.position = targetPosition;
+                newPosition = targetPosition;
                 is_waiting = true;
                 waitingTimer = 0.0f;
-                if (targets.Count <= 1) return;
-                // step forward or back
-                var step = _isMovingForward ? 1 : -1;
-                var next = _nextTargetIndex + step;
-                var pastEnd = next < 0 || next >= targets.Count;
-
-                switch (movementType)
-                {
-                    case MovementTypes.PingPong:
-                        // reverse direction at either end
-                        if (pastEnd)
-                        {
-                            _isMovingForward = !_isMovingForward;
-                            next = _nextTargetIndex - step;
-                        }
-                        break;
-                    case MovementTypes.Loop:
-                        // travel from the last target back to the first
-                        next = (next + targets.Count) % targets.Count;
-                        break;
-                    case MovementTypes.Teleport:
-                        // jump to the first target, then head for the second
-                        if (pastEnd)
-                        {
-                            var start = _isMovingForward ? 0 : targets.Count - 1;
-                            platformModel.transform.position = targets[start].transform.position;
-                            platformModel.transform.rotation = targets[start].transform.rotation;
-                            next = start + step;
-                        }
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException(nameof(movementType), movementType, null);
-                }
-                _nextTargetIndex = next;
+                if (PickNextTarget()) return;
             }
         }
         else
@@ -130,6 +116,132 @@ public class MovingPlatform : MonoBehaviour
             if (waitingTimer >= waitAtWaypointTime)
                 is_waiting = false;
         } 
+
+        CarryRiders(newPosition, newRotation);
+        _platformBody.MovePosition(newPosition);
+        _platformBody.MoveRotation(newRotation);
+    }
+
+    // chooses where to go next, returns true if the platform teleported
+    private bool PickNextTarget()
+    {
+        if (targets.Count <= 1) return false;
+        // step forward or back
+        var step = _isMovingForward ? 1 : -1;
+        var next = _nextTargetIndex + step;
+        var pastEnd = next < 0 || next >= targets.Count;
+        var teleported = false;
+
+        switch (movementType)
+        {
+            case MovementTypes.PingPong:
+                // reverse direction at either end
+                if (pastEnd)
+                {
+                    _isMovingForward = !_isMovingForward;
+                    next = _nextTargetIndex - step;
+                }
+                break;
+            case MovementTypes.Loop:
+                // set the first target as the next position.
+                next = (next + targets.Count) % targets.Count;
+                break;
+            case MovementTypes.Teleport:
+                // jump to the first target and target second
+                if (pastEnd)
+                {
+                    int start = _isMovingForward ? 0 : targets.Count - 1;
+                    _platformBody.position = targets[start].transform.position;
+                    _riderTracker.Riders.Clear(); // riders are left behind
+                    next = start + step;
+                    teleported = true;
+                }
+                break;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(movementType), movementType, null);
+        }
+        _nextTargetIndex = next;
+        return teleported;
+    }
+
+    // brings things on the platform up to the velocity
+    private void CarryRiders(Vector3 newPosition, Quaternion newRotation)
+    {
+        var turn = newRotation * Quaternion.Inverse(_platformBody.rotation);
+        var riders = _riderTracker.Riders;
+        // how much of the speed difference to change
+        var blend = riderSmoothTime > 0.0f ? 1.0f - Mathf.Exp(-Time.deltaTime / riderSmoothTime) : 1.0f;
+
+        for (var i = riders.Count - 1; i >= 0; i--)
+        {
+            var rider = riders[i];
+            // destroyed or disabled riders never send a collision exit, remove if its not there anymore.
+            if (rider.Body == null || !rider.Body.gameObject.activeInHierarchy)
+            {
+                riders.RemoveAt(i);
+                continue;
+            }
+
+            // how fast the platform is moving underneath the rider
+            var riderPosition = rider.Body.position;
+            var carriedPosition = newPosition + turn * (riderPosition - _platformBody.position);
+            var platformVelocity = (carriedPosition - riderPosition) / Time.deltaTime;
+
+            if (rider.JustLanded)
+            {
+                var flatVelocity = new Vector3(platformVelocity.x, 0.0f, platformVelocity.z);
+                var alreadyMoving = Vector3.Dot(rider.Body.linearVelocity, flatVelocity.normalized);
+                rider.CarriedVelocity = flatVelocity.normalized * Mathf.Clamp(alreadyMoving, 0.0f, flatVelocity.magnitude);
+                rider.CarriedVelocity.y = platformVelocity.y;
+                rider.JustLanded = false;
+            }
+
+            var carriedVelocity = Vector3.Lerp(rider.CarriedVelocity, platformVelocity, blend);
+            carriedVelocity.y = platformVelocity.y;
+            var change = carriedVelocity - rider.CarriedVelocity;
+
+            // stop the rider's damping from dragging it backwards off the platform
+            var damping = Mathf.Min(rider.Body.linearDamping * Time.deltaTime, 0.9f);
+            change += carriedVelocity * (damping / (1.0f - damping));
+
+            // only touch the rider when needed, so it can still go to sleep
+            if (change.sqrMagnitude > 0.0f) rider.Body.linearVelocity += change;
+            rider.CarriedVelocity = carriedVelocity;
+        }
+    }
+
+    private class Rider
+    {
+        public Rigidbody Body;
+        public Vector3 CarriedVelocity; // how much of the platform's velocity it has been given so far
+        public bool JustLanded = true;
+    }
+
+    // added to the platform model when the game starts, keeps a list of what is standing on it
+    private class RiderTracker : MonoBehaviour
+    {
+        public readonly List<Rider> Riders = new List<Rider>();
+
+        private void OnCollisionEnter(Collision collision) => TryAdd(collision);
+        private void OnCollisionStay(Collision collision) => TryAdd(collision);
+        private void OnCollisionExit(Collision collision) => Riders.RemoveAll(rider => rider.Body == collision.rigidbody);
+
+        private void TryAdd(Collision collision)
+        {
+            var body = collision.rigidbody;
+            if (body == null || body.isKinematic) return;
+            if (Riders.Exists(rider => rider.Body == body)) return;
+
+            for (var i = 0; i < collision.contactCount; i++)
+            {
+                // the contact must be underneath, so touching the sides doesn't count
+                var up = (body.worldCenterOfMass - collision.GetContact(i).point).normalized;
+                if (up.y < 0.5f) continue;
+                Riders.Add(new Rider { Body = body });
+                return;
+            }
+        }
     }
 
     
@@ -154,19 +266,12 @@ public class MovingPlatform : MonoBehaviour
         for (var i = 0; i < targets.Count - 1; i++)
             DrawPathLine(i, i + 1, Color.yellow, bothWays);
 
-        if (targets.Count <= 1) return;
-        switch (movementType)
+        if (targets.Count > 1)
         {
-            case MovementTypes.Loop:
+            if (movementType == MovementTypes.Loop)
                 DrawPathLine(targets.Count - 1, 0, Color.yellow, false);
-                break;
-            case MovementTypes.Teleport:
+            else if (movementType == MovementTypes.Teleport)
                 DrawPathLine(targets.Count - 1, 0, Color.red, false); // red = instant jump
-                break;
-            case MovementTypes.PingPong:
-                break;
-            default:
-                throw new ArgumentOutOfRangeException();
         }
     }
 
@@ -196,15 +301,15 @@ public class MovingPlatform : MonoBehaviour
     private static void DrawArrowHead(Vector3 from, Vector3 to)
     {
         var line = to - from;
-        // targets in the same place have no direction
+        // if its tiny dont show
         if (line.sqrMagnitude < 0.0001f) return;
-
-        // past the middle, so opposite arrows on the same line don't overlap
+        
+        // draws arrows past the midpoint
         var tip = Vector3.Lerp(from, to, 0.7f);
         var size = Mathf.Min(0.75f, line.magnitude * 0.2f);
         var rotation = Quaternion.LookRotation(line);
 
-        // four lines angled backwards, so it is visible from any side
+        // four lines angled backwards
         Gizmos.DrawRay(tip, rotation * Quaternion.Euler(0, 150, 0) * Vector3.forward * size);
         Gizmos.DrawRay(tip, rotation * Quaternion.Euler(0, -150, 0) * Vector3.forward * size);
         Gizmos.DrawRay(tip, rotation * Quaternion.Euler(150, 0, 0) * Vector3.forward * size);
