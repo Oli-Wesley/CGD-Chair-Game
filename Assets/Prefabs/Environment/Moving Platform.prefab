@@ -80,7 +80,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a286add4a6f3874aaa32d0acd424e0c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovingPlatform
-  platformModel: {fileID: 2699742939733563205}
+  platformGameObject: {fileID: 2699742939733563205}
   platformOffset: {x: 0, y: -0.25, z: 0}
   platformRotationOffsetDegrees: {x: 0, y: 0, z: 0}
   targets:

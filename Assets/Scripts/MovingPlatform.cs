@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class MovingPlatform : MonoBehaviour
 {
@@ -12,9 +13,9 @@ public class MovingPlatform : MonoBehaviour
         Loop, 
         Teleport
     }
-
+    
     [Header("Platform Setup")]
-    [SerializeField] private GameObject platformModel;
+    [SerializeField] private GameObject platformGameObject;
 
     [Tooltip("Moves the platform in the world offset to help match surfaces together.")]
     [SerializeField] private Vector3 platformOffset = Vector3.zero;
@@ -61,21 +62,21 @@ public class MovingPlatform : MonoBehaviour
         var startTarget = targets[startingTargetIndex].transform;
         var startPosition = GetTargetPosition(startingTargetIndex);
         var startRotation = ApplyRotationOffset(startTarget.rotation);
-        platformModel.transform.SetPositionAndRotation(startPosition, startRotation);
+        platformGameObject.transform.SetPositionAndRotation(startPosition, startRotation);
         _nextTargetIndex = startingTargetIndex;
         
         _isMovingForward = startForwards;
 
         // a kinematic rigidbody for the physics engine=.
-        _platformBody = platformModel.GetComponent<Rigidbody>();
-        if (_platformBody == null) _platformBody = platformModel.AddComponent<Rigidbody>();
+        _platformBody = platformGameObject.GetComponent<Rigidbody>();
+        if (_platformBody == null) _platformBody = platformGameObject.AddComponent<Rigidbody>();
         _platformBody.isKinematic = true;
         _platformBody.interpolation = RigidbodyInterpolation.Interpolate;
         _platformBody.position = startPosition;
         _platformBody.rotation = startRotation;
 
         // collision messages go to the model 
-        _riderTracker = platformModel.AddComponent<RiderTracker>();
+        _riderTracker = platformGameObject.AddComponent<RiderTracker>();
     }
 
     private void FixedUpdate()
