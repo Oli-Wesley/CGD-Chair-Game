@@ -2375,6 +2375,11 @@ MonoBehaviour:
     sceneName: Moving Platform level
     winConditions:
     - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
+  - prettySceneName: The River
+    sceneAsset: {fileID: 102900000, guid: 70316ee042256e347ab9e659e9cbe535, type: 3}
+    sceneName: DanielRiverLevel
+    winConditions:
+    - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
 --- !u!4 &2092007716
 Transform:
   m_ObjectHideFlags: 0
