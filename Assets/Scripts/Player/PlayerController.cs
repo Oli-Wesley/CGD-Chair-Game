@@ -17,28 +17,39 @@ public enum PushType
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")] // headers for easier navigation
-    [SerializeField] float acceleration = 10f;
-    [SerializeField] float maxSpeed = 20f;
-    [Tooltip("Drag, lower = slidier chair")]
-    [SerializeField] float slideDrag = 0.5f;
-    
-    [Header("Rotation")]
-    [Tooltip("Stick must past this before the chair turns")]
-    [SerializeField] float deadzone = 0.2f; 
-    [SerializeField] float turnSpeed = 6f;
-    
+    [SerializeField] private float acceleration = 10f;
+
+    [SerializeField] private float maxSpeed = 20f;
+
+    [Tooltip("Drag, lower = slidier chair")] 
+    [SerializeField] private float slideDrag = 0.5f;
+
+    [Header("Rotation")] [Tooltip("Stick must past this before the chair turns")] 
+    [SerializeField] private float deadzone = 0.2f;
+
+    [SerializeField] private float turnSpeed = 6f;
+
     [Header("Drifting")] 
-    [SerializeField] float driftAngleMin = 30f;
-    [SerializeField] float driftAngleMax = 100f;
-    [SerializeField] float driftSpeedMin = 3f;
-    
+    [SerializeField] private float driftAngleMin = 30f;
+    [SerializeField] private float driftAngleMax = 100f;
+    [SerializeField] private float driftSpeedMin = 3f;
+
     [Header("Ground check and tilt")]
     [Tooltip("Max distance to the floor that still counts as grounded")]
     [SerializeField] private float groundCheckDistance = 1.1f;
-    [SerializeField] float maxNormalAngle = 30f;
-    [SerializeField] float normalSmoothing = 30f;
-    [SerializeField] LayerMask groundMask;
+
+    [SerializeField] private float maxNormalAngle = 30f;
+    [SerializeField] private float normalSmoothing = 30f;
+    [SerializeField] private LayerMask groundMask;
+
+    //EM: Here's all the variables for the animations
+    [Header("Animation variables")] 
+    [SerializeField] private PlayerStateController _stateController; //EM: here's your reference
+    [SerializeField] private float minForwardSpeed = 2;
+    [Tooltip("Degrees between current facing and target facing before the Left/Right animation plays")]
+    [SerializeField] private float turnAnimAngle = 20f;
     
+
     [Header("Push/Dash")] 
     // push mode choice
     [SerializeField] private PushType pushType = PushType.Original;
@@ -113,6 +124,11 @@ public class PlayerController : MonoBehaviour
     // for UI later? // TODO: include UI into the dash mechanic
     public float PushMeter01 => _pushMeter / pushMeterMax;
     public float PushCharge01 => _isCharging ? Mathf.Clamp01((Time.time - _chargeStartTime) / maxChargeTime) : 0f;
+    
+    // Animations //EM: plus these private ones
+    private PlayerStateEnum? _currentAnimState; // null = nothing sent yet
+    
+
     
     private void Awake()
     {
@@ -205,11 +221,6 @@ public class PlayerController : MonoBehaviour
                 break;
         }
         
-        
-        UpdateFacing();
-        UpdateDriftParticles();
-        
-        
         if (_respawnAction.IsPressed() && _respawnHoldTime!= -1)
         {
             _respawnHoldTime += Time.deltaTime;
@@ -222,6 +233,10 @@ public class PlayerController : MonoBehaviour
         {
             _respawnHoldTime = 0;
         }
+        
+        UpdateFacing();
+        UpdateDriftParticles();
+        UpdateAnimation(); //EM: here it's updated every frame
     }
 
     private void PushOriginal()
@@ -353,6 +368,79 @@ public class PlayerController : MonoBehaviour
             _driftParticles.Stop();
         }
     }
+
+    // EM: this whole function should handle the logic of swapping between animation states
+    private void UpdateAnimation()
+    {
+        Vector3 vel = _rb.linearVelocity;
+        Vector3 flatVelocity = new Vector3(vel.x, 0f, vel.z);
+        Vector3 flatFacing = new Vector3(_facingDirection.x, 0f, _facingDirection.z).normalized;
+
+        // how fast the chair is moving in the direction its facing
+        float forwardSpeed = Vector3.Dot(flatVelocity, flatFacing);
+
+        if (!_grounded)
+        {
+            float fallSpeed = Mathf.Max(0f, -vel.y);
+
+            if (forwardSpeed >= minForwardSpeed && forwardSpeed > fallSpeed)
+            {
+                SetAnimationState(PlayerStateEnum.ReleaseDash);
+            }
+            else
+            {
+                SetAnimationState(PlayerStateEnum.Falling);
+            }
+        }
+        else // grounded true
+        {
+            if (_isCharging)
+            {
+                SetAnimationState(PlayerStateEnum.BuildDash);
+            }
+            else if (forwardSpeed >= minForwardSpeed)
+            {
+                if (PushOnCooldown)
+                {
+                    SetAnimationState(PlayerStateEnum.ReleaseDash);
+                }
+                else
+                {
+                    // positive = target is to the right of where the chair currently faces
+                    float turnAngle = Vector3.SignedAngle(flatFacing, _targetFacing, Vector3.up);
+
+                    if (turnAngle < -turnAnimAngle)
+                    {
+                        SetAnimationState(PlayerStateEnum.Left);
+                    }
+                    else if (turnAngle > turnAnimAngle)
+                    {
+                        SetAnimationState(PlayerStateEnum.Right);
+                    }
+                    else
+                    {
+                        SetAnimationState(PlayerStateEnum.Forward);
+                    }
+                }
+            }
+            else
+            {
+                SetAnimationState(PlayerStateEnum.Idle);
+            }
+        }
+    }
+
+    // helper function for UpdateAnimation
+    // stops the same state being re-send every frame
+    private void SetAnimationState(PlayerStateEnum state)
+    {
+        if (_currentAnimState == state)
+            return;
+
+        _currentAnimState = state;
+        _stateController?.SetState(state);
+    }
+    
 
     public bool isDashing() //TODO: change to PascalCase
     {
