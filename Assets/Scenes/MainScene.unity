@@ -2448,6 +2448,11 @@ MonoBehaviour:
     sceneName: OliSkyScraper
     winConditions:
     - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
+  - prettySceneName: Moving Platforms
+    sceneAsset: {fileID: 102900000, guid: 530426b230ac241469c162781862f411, type: 3}
+    sceneName: Moving Platform level
+    winConditions:
+    - {fileID: 11400000, guid: 86d9113a9caba4b42b774b41c3df53e4, type: 2}
 --- !u!4 &2092007716
 Transform:
   m_ObjectHideFlags: 0

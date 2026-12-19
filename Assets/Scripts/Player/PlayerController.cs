@@ -146,6 +146,7 @@ public class PlayerController : MonoBehaviour
         }
 
         _rb.interpolation = RigidbodyInterpolation.Interpolate;
+        _rb.linearDamping = slideDrag;
 
         _pushMeter = pushMeterMax; // so the meter starts at full
     }
@@ -169,7 +170,8 @@ public class PlayerController : MonoBehaviour
         _flatVel = new Vector3(vel.x, 0f, vel.z);
 
         // slidey drag on the floor plane only (so gravity/falling is unaffected)
-        _flatVel *= Mathf.Clamp01(1f - slideDrag * Time.fixedDeltaTime);
+        // (I moved this to the RB.linear damping, do we want to add some vertical force downwards here?)
+        // _flatVel *= Mathf.Clamp01(1f - slideDrag * Time.fixedDeltaTime);
 
         // speed cap
         _flatVel = Vector3.ClampMagnitude(_flatVel, maxSpeed);
